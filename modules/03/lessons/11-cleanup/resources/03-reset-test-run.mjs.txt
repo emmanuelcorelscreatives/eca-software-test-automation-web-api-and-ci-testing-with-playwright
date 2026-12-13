@@ -1,0 +1,135 @@
+Software Test Automation: Web, API and CI Testing with Playwright — Lesson 11: Cleanup
+Resource: reset-test-run.mjs
+Purpose: Provides a dry-run-first recovery procedure for records left by one exact test run.
+
+import { writeFile } from 'node:fs/promises';
+
+const argv = process.argv.slice(2);
+
+function optionValue(name) {
+  const index = argv.indexOf(name);
+  return index === -1 ? undefined : argv[index + 1];
+}
+
+const runId = optionValue('--run-id');
+const apply = argv.includes('--apply');
+const dryRun = argv.includes('--dry-run') || !apply;
+const baseURL = process.env.API_BASE_URL;
+const token = process.env.TEST_SUPPORT_TOKEN;
+
+if (!runId?.startsWith('pw-')) {
+  throw new Error('Provide one complete run id beginning with "pw-".');
+}
+
+if (!baseURL) {
+  throw new Error('API_BASE_URL is required.');
+}
+
+if (!token) {
+  throw new Error('TEST_SUPPORT_TOKEN is required.');
+}
+
+const owner = 'playwright-course';
+const headers = {
+  authorization: `Bearer ${token}`,
+  accept: 'application/json',
+};
+
+const listURL =
+  `${baseURL}/api/test-support/owned-records?runId=${encodeURIComponent(runId)}`;
+const listResponse = await fetch(listURL, { headers });
+
+if (!listResponse.ok) {
+  throw new Error(`Record lookup failed with status ${listResponse.status}.`);
+}
+
+const records = await listResponse.json();
+
+if (!Array.isArray(records)) {
+  throw new Error('Record lookup did not return an array.');
+}
+
+for (const record of records) {
+  if (record.owner !== owner || record.runId !== runId) {
+    throw new Error(
+      `Refusing mismatched record ${String(record.id)}: ` +
+        `${String(record.owner)}/${String(record.runId)}`,
+    );
+  }
+}
+
+const deletionOrder = {
+  'booking-note': 0,
+  booking: 1,
+};
+
+records.sort(
+  (left, right) =>
+    deletionOrder[left.kind] - deletionOrder[right.kind],
+);
+
+console.log(
+  JSON.stringify(
+    {
+      mode: dryRun ? 'dry-run' : 'apply',
+      owner,
+      runId,
+      records,
+    },
+    null,
+    2,
+  ),
+);
+
+if (dryRun) {
+  process.exit(0);
+}
+
+function recordPath(record) {
+  const id = encodeURIComponent(record.id);
+
+  if (record.kind === 'booking-note') {
+    return `/api/test-support/booking-notes/${id}`;
+  }
+
+  if (record.kind === 'booking') {
+    return `/api/test-support/bookings/${id}`;
+  }
+
+  throw new Error(`Unsupported record kind: ${String(record.kind)}`);
+}
+
+const failures = [];
+
+for (const record of records) {
+  try {
+    const response = await fetch(`${baseURL}${recordPath(record)}`, {
+      method: 'DELETE',
+      headers,
+    });
+
+    if (![204, 404].includes(response.status)) {
+      throw new Error(`Delete returned status ${response.status}.`);
+    }
+  } catch (error) {
+    failures.push({
+      kind: record.kind,
+      id: record.id,
+      owner,
+      runId,
+      message: error instanceof Error ? error.message : String(error),
+    });
+  }
+}
+
+if (failures.length > 0) {
+  const failureFile = `cleanup-failures-${runId}.json`;
+  await writeFile(failureFile, JSON.stringify(failures, null, 2), 'utf8');
+  console.error(`Recovery remains incomplete. See ${failureFile}.`);
+  process.exitCode = 1;
+} else {
+  console.log(`Removed all owned records for ${runId}.`);
+}
+
+
+Verified course plan date: 2026-11-04

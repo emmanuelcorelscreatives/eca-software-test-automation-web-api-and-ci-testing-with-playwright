@@ -1,0 +1,21 @@
+Software Test Automation: Web, API and CI Testing with Playwright — Lesson 35: Root-Cause Analysis
+Resource: Diagnostic commands
+Purpose: Copyable commands and Playwright behavior referenced in the demonstration.
+
+Run the supplied file in the configured Chromium project with one worker, no retries, a trace, and an HTML report:
+npx playwright test tests/booking-diagnosis.spec.ts --project=chromium --workers=1 --retries=0 --trace=on --reporter=html
+Playwright supports a file filter and the project, worker, retry, trace, and reporter options used here. ([playwright.dev](https://playwright.dev/docs/test-cli))
+
+Repeat the same file twice under those conditions:
+npx playwright test tests/booking-diagnosis.spec.ts --project=chromium --workers=1 --retries=0 --repeat-each=2 --trace=on --reporter=html
+The repeat-each option runs each selected test the specified number of times. ([playwright.dev](https://playwright.dev/docs/test-cli))
+
+If the HTML report is not already open:
+npx playwright show-report
+The HTML reporter opens automatically on failure by default, and show-report opens the saved report. ([playwright.dev](https://playwright.dev/docs/test-reporters?utm_source=openai))
+
+In the report, open the test’s trace; Trace Viewer lets you inspect actions and page snapshots before and after them. ([playwright.dev](https://playwright.dev/docs/trace-viewer-intro))
+
+The supplied test uses page.setContent to create its sample page and an awaited toHaveText assertion to check the status. ([playwright.dev](https://playwright.dev/docs/api/class-page))
+
+Verified course plan date: 2026-11-04

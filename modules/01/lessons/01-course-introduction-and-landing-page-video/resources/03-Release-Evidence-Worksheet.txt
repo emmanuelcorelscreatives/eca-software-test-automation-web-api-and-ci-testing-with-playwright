@@ -1,0 +1,95 @@
+Software Test Automation: Web, API and CI Testing with Playwright — Lesson 1: Course Introduction and Landing-Page Video
+Resource: Release Evidence Worksheet
+Purpose: Creates an evidence inventory that supports a proceed, hold, or conditional release recommendation without inventing results.
+
+# Release Evidence Worksheet
+
+Decision status: Not assessed
+
+## Reproduction Context
+Configuration and lockfile: Not collected
+Playwright version: Not collected
+Browser projects: Not collected
+Application build or environment: Not collected
+Data reset method: Not collected
+Live capabilities: Not collected
+Simulated capabilities: Not collected
+Run command or pipeline identity: Not collected
+
+## Test Outcomes
+Test results: Not collected
+Critical journeys exercised: Not collected
+API checks exercised: Not collected
+Negative cases exercised: Not collected
+Accessibility and keyboard checks: Not collected
+Visual checks: Not collected
+Parallel or repeated-run evidence: Not collected
+
+## Diagnostic Evidence
+Failure artifacts: Not collected
+HTML report: Not collected
+Trace: Not collected
+Screenshot comparison: Not collected
+Console information: Not collected
+Network information: Not collected
+Pipeline logs: Not collected
+
+## Failure Record
+Affected behavior:
+Expected result:
+Observed result:
+Reproducibility:
+Classification:
+Business impact:
+Supporting artifacts:
+Owner:
+Follow-up action:
+
+Classification options:
+- Confirmed product defect
+- Test defect
+- Environmental failure
+- Reliability concern under investigation
+- Coverage gap
+
+## Reliability Findings
+Unstable tests: Not collected
+Retry-only passes: Not collected
+Execution-order sensitivity: Not collected
+Parallel-run collisions: Not collected
+Known environmental instability: Not collected
+
+## Coverage and Residual Risk
+Important covered behavior: Not collected
+Important untested behavior: Not collected
+Residual risk: Not collected
+Reason coverage is absent: Not collected
+Planned follow-up: Not collected
+Owner: Not collected
+
+## Release Conditions and Exceptions
+Release conditions: Not collected
+Accepted exceptions: Not collected
+Exception owner: Not collected
+Deadline or review point: Not collected
+Required verification: Not collected
+
+## Decision Logic
+Confirmed critical product defect — consider Hold
+Unreliable test evidence — investigate before relying on the result
+Environmental failure — restore the environment and rerun
+Important coverage gap — record residual risk
+Accepted condition with owner — consider Conditional
+Sufficient reliable evidence with acceptable residual risk — consider Proceed
+
+## Recommendation
+Recommendation: Not assessed
+Supporting evidence:
+Business impact:
+Reliability assessment:
+Coverage limitations:
+Conditions or exceptions:
+Decision owner:
+
+
+Verified course plan date: 2026-11-04

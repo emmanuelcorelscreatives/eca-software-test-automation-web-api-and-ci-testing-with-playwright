@@ -1,0 +1,66 @@
+Software Test Automation: Web, API and CI Testing with Playwright — Lesson 7: Challenge and Review: Risk and Test Foundations
+Resource: Critical-Journey Challenge Evidence Worksheet
+Purpose: Records the controlled input, expected and observed results, repeatability evidence, correction reason, and unresolved limitations.
+
+CRITICAL-JOURNEY CHALLENGE EVIDENCE
+
+Journey:
+Test file:
+Browser project:
+Application build or version:
+
+ACCEPTANCE CONDITION
+Business outcome that must be observable:
+Exact visible result expected:
+Assertion intended to verify that result:
+
+BASELINE RUN
+Baseline input or configuration:
+Exact command:
+Number of executions:
+Observed results:
+Pass count:
+Failure count:
+Was the result repeatable? Yes / No
+
+CONTROLLED CHANGE
+Changed input or configuration:
+Only behavior intentionally changed:
+Expected application result:
+Expected test result:
+Observed application result:
+Observed test result:
+
+FAILURE REVIEW
+Did the journey reach the acceptance boundary? Yes / No
+Exact assertion or action where the failure occurred:
+Does that location represent the changed business behavior? Yes / No
+Was the failure incidental? Yes / No
+Evidence supporting the answer:
+
+CORRECTION
+Original weak or misplaced check:
+Corrected check:
+Reason the correction was necessary:
+
+BROKEN-SCENARIO REPEAT
+Exact command:
+Number of executions:
+Pass count:
+Failure count:
+Did every meaningful failure occur at the intended check? Yes / No
+
+RESTORED BASELINE
+Restored input or configuration:
+Exact command:
+Number of executions:
+Pass count:
+Failure count:
+
+CONCLUSION
+Repeatability demonstrated? Yes / No
+Meaningful defect detection demonstrated? Yes / No
+Remaining limitation and its effect:
+Files and evidence retained:
+
+Verified course plan date: 2026-11-04

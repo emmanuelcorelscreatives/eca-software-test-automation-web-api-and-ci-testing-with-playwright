@@ -1,0 +1,24 @@
+Software Test Automation: Web, API and CI Testing with Playwright — Lesson 49: Challenge and Review: Capstone Quality Review
+Resource: capstone-review.txt
+Purpose: Self-contained fictional evidence packet for the classification challenge; its entries are practice inputs, not results from the learner's application.
+
+PRACTICE CASE — fictional evidence, not an actual project run.
+Application build in the practice case: build-42. Release policy in this case: hold for a confirmed broken critical purchase outcome; do not treat an unverified required access check as passed. Only authorized, non-secret evidence may be retained.
+
+1. Checkout. Test: checkout completes purchase. Project: desktop browser. Attempt A created practice-order-101; browser displayed Success; authorized order read returned payment state unpaid. Independent attempt B on build-42 created practice-order-102; browser displayed Success; authorized order read returned payment state unpaid. The two order identifiers are distinct. Practice report retains the test result and both authorized read records. Scope of observation: these two orders, not all orders.
+
+2. Shipping estimate. In one recorded run, the initial shipping-estimate check timed out. Its retry passed. The packet does not establish why the first attempt timed out. Retain both attempts.
+
+3. Runner job. The affected browser job stopped with the recorded log fragment: browserType.launch: Executable doesn't exist. Test actions: none. No application result was produced by that job. The pinned runner installation needs repair and the affected selection needs another run.
+
+4. Coverage inventory. Release scope includes guest refunds. Matching automated check: none. A passing checkout test does not cover this behavior.
+
+5. Access challenge. Draft claim: a reviewer-role refund request returned 200, therefore authorization is broken. Later inspection of that attempt's approved role metadata: loaded role was administrator, not reviewer. A separate attempt using the approved reviewer state received 403; its recorded authorized read showed no refund change. No privileged state contents or credentials belong in the report. Correct the original claim, retain both attempts, and require an independent, correctly scoped reviewer check before declaring the negative-access verification repeatable.
+
+Draft recommendation to challenge: proceed because the access check passed on review.
+
+For each entry, write: classification; exact supporting observation; remaining uncertainty; release-decision effect; next verification or owner. Revise the draft recommendation without deleting contradictory evidence.
+
+Assessment, 100 points total: core competence separating finding types, 25; integration with the actual project, 25; validation and failure handling, 25; decision quality, 15; handover and repeatability, 10. Suggested pass standard: 70/100 plus the applicable acceptance evidence from all project stages. Correct material-integrity errors, unsafe access behavior, and unsupported conclusions before completion.
+
+Verified course plan date: 2026-11-04

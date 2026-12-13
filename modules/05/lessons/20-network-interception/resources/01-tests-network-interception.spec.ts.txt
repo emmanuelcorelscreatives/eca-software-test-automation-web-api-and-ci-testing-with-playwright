@@ -1,0 +1,39 @@
+Software Test Automation: Web, API and CI Testing with Playwright — Lesson 20: Network Interception
+Resource: tests/network-interception.spec.ts
+Purpose: Complete Playwright test that stubs one fruit-list request and checks that the page document remains live.
+
+import { test, expect } from '@playwright/test';
+
+test('stubs only the fruit-list dependency', async ({ page }) => {
+  const fruitUrl = 'https://demo.playwright.dev/api-mocking/api/v1/fruits';
+  const intercepted: string[] = [];
+  const liveDocuments: string[] = [];
+
+  page.on('response', response => {
+    if (response.request().resourceType() === 'document' && response.ok()) {
+      liveDocuments.push(response.url());
+    }
+  });
+
+  await page.route(fruitUrl, async route => {
+    if (route.request().method() !== 'GET') {
+      await route.continue();
+      return;
+    }
+
+    intercepted.push(route.request().url());
+    await route.fulfill({
+      status: 200,
+      json: [{ name: 'Strawberry', id: 21 }],
+    });
+  });
+
+  const documentResponse = await page.goto('https://demo.playwright.dev/api-mocking');
+
+  expect(documentResponse?.status()).toBe(200);
+  await expect(page.getByText('Strawberry', { exact: true })).toBeVisible();
+  expect(intercepted).toEqual([fruitUrl]);
+  expect(liveDocuments).toContain(page.url());
+});
+
+Verified course plan date: 2026-11-04

@@ -1,0 +1,37 @@
+Software Test Automation: Web, API and CI Testing with Playwright — Lesson 29: Viewport Projects
+Resource: tests/checkout-responsive.spec.ts
+Purpose: One critical visible journey with distinct desktop and mobile layout assertions.
+
+import { test, expect } from '@playwright/test';
+import { resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
+
+const sampleUrl = pathToFileURL(resolve(process.cwd(), 'demo/checkout.html')).href;
+
+test('booking confirmation works in its responsive layout', async ({ page }) => {
+  await page.goto(sampleUrl);
+  await expect(page.getByRole('heading', { name: 'Complete booking' })).toBeVisible();
+
+  const desktopSummary = page.getByTestId('desktop-summary');
+  const mobileSummary = page.getByTestId('mobile-summary');
+
+  if (test.info().project.name === 'desktop-chromium') {
+    await expect(desktopSummary).toBeVisible();
+    await expect(mobileSummary).toBeHidden();
+    await expect(desktopSummary.getByText('City tour · $40')).toBeVisible();
+  } else if (test.info().project.name === 'mobile-chromium') {
+    await expect(desktopSummary).toBeHidden();
+    await expect(mobileSummary).toBeVisible();
+    await expect(mobileSummary.getByText('City tour · $40')).toBeHidden();
+    await mobileSummary.getByText('Order summary').click();
+    await expect(mobileSummary.getByText('City tour · $40')).toBeVisible();
+  } else {
+    throw new Error(`No responsive expectation for ${test.info().project.name}`);
+  }
+
+  await page.getByLabel('Guest name').fill('Alex Rivera');
+  await page.getByRole('button', { name: 'Confirm booking' }).click();
+  await expect(page.getByRole('status')).toHaveText('Booking confirmed');
+});
+
+Verified course plan date: 2026-11-04

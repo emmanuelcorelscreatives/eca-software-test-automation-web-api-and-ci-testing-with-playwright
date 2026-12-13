@@ -1,0 +1,21 @@
+Software Test Automation: Web, API and CI Testing with Playwright — Lesson 16: Negative Cases
+Resource: Run the local negative-case demonstration
+Purpose: Start the example service and run its focused test file from an existing Playwright project.
+
+Place demo-server.mjs at the project root and negative-cases.spec.ts in tests/. These values are tokens for this local example only. Use two terminals so the server stays running.
+
+POSIX shell, first terminal:
+TEST_WRITER_TOKEN=local-writer TEST_VIEWER_TOKEN=local-viewer node demo-server.mjs
+
+POSIX shell, second terminal:
+TEST_WRITER_TOKEN=local-writer TEST_VIEWER_TOKEN=local-viewer npx playwright test tests/negative-cases.spec.ts
+
+Windows PowerShell, first terminal:
+$env:TEST_WRITER_TOKEN='local-writer'; $env:TEST_VIEWER_TOKEN='local-viewer'; node demo-server.mjs
+
+Windows PowerShell, second terminal:
+$env:TEST_WRITER_TOKEN='local-writer'; $env:TEST_VIEWER_TOKEN='local-viewer'; npx playwright test tests/negative-cases.spec.ts
+
+The example listens on 127.0.0.1:4173. Stop the service with Ctrl+C when finished.
+
+Verified course plan date: 2026-11-04

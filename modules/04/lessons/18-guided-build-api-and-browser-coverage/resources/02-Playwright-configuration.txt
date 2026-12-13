@@ -1,0 +1,21 @@
+Software Test Automation: Web, API and CI Testing with Playwright — Lesson 18: Guided Build: API and Browser Coverage
+Resource: Playwright configuration
+Purpose: Example configuration for running the booking application with the existing Playwright installation; save as playwright.config.ts or merge these settings into the course project configuration.
+
+import { defineConfig, devices } from '@playwright/test';
+
+export default defineConfig({
+  testDir: './tests',
+  projects: [
+    { name: 'chromium', use: { ...devices['Desktop Chrome'] } }
+  ],
+  use: { baseURL: 'http://127.0.0.1:4173' },
+  webServer: {
+    command: 'node app.mjs',
+    url: 'http://127.0.0.1:4173/health',
+    reuseExistingServer: false
+  }
+});
+
+
+Verified course plan date: 2026-11-04

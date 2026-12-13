@@ -1,0 +1,11 @@
+Software Test Automation: Web, API and CI Testing with Playwright — Lesson 42: Guided Build: CI and Reporting
+Resource: Implementation reference
+Purpose: Official technical grounding for the workflow and report settings used in the example.
+
+Playwright documents dependency installation, browser installation, test execution, and GitHub Actions artifact upload in its CI guidance. ([playwright.dev](https://playwright.dev/docs/ci?utm_source=openai))
+Playwright's webServer setting starts an application and waits for its configured address; its report settings support simultaneous console and HTML output. ([playwright.dev](https://playwright.dev/docs/test-webserver?utm_source=openai))
+The failure-retained trace setting preserves a trace for a failed test run. ([playwright.dev](https://playwright.dev/docs/api/class-testoptions?utm_source=openai))
+GitHub documents manual workflow runs through the Actions interface and requires the workflow to be present on the default branch for manual triggering. ([docs.github.com](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/manually-run-a-workflow?utm_source=openai))
+GitHub documents repository read-access requirements for downloading workflow artifacts; access to a private repository should therefore be limited to authorized reviewers. ([docs.github.com](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/download-workflow-artifacts?tool=webui&utm_source=openai))
+
+Verified course plan date: 2026-11-04

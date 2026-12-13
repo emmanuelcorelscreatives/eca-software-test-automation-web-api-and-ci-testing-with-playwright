@@ -1,0 +1,17 @@
+Software Test Automation: Web, API and CI Testing with Playwright — Lesson 30: Guided Build: Accessibility and Visual Checks
+Resource: Baseline review and run commands
+Purpose: Commands and acceptance checks for creating, reviewing, and comparing both viewport baselines.
+
+Save the example as tests/booking-review.spec.ts. Use your configured project names in place of desktop and mobile if they differ.
+
+Create missing baseline images:
+npx playwright test tests/booking-review.spec.ts --project=desktop --project=mobile --update-snapshots=missing
+
+Review each generated image before preserving it: confirm the booking summary, $240 total, guest name, focus treatment, readable text, and suitable layout at that project's viewport. Keep both approved baseline files with the test in version control.
+
+Compare against the reviewed images without updating them:
+npx playwright test tests/booking-review.spec.ts --project=desktop --project=mobile
+
+Acceptance condition: keyboard-only input, checkbox selection, and submission reach the confirmation; the status says Booking confirmed for Avery Lee. and has focus; each project's confirmed main panel matches its reviewed baseline.
+
+Verified course plan date: 2026-11-04

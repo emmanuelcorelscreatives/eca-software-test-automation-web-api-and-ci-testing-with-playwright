@@ -1,0 +1,11 @@
+Software Test Automation: Web, API and CI Testing with Playwright — Lesson 4: Locators
+Resource: Locator choice checklist
+Purpose: A short review guide for choosing and refining locators in a repeated-item journey.
+
+□ For an interactive control, try its role and accessible name; for an appropriately labeled form control, consider its label. ([playwright.dev](https://playwright.dev/docs/locators?utm_source=openai))
+□ When task names overlap, use exact text and scope the action to the intended item. ([playwright.dev](https://playwright.dev/docs/locators))
+□ If several controls match, refine the locator’s meaning instead of choosing the first by position. ([playwright.dev](https://playwright.dev/docs/locators))
+□ Use getByTestId for an intentionally maintained identifier; the TodoMVC example uses todo-item for task items. ([playwright.dev](https://playwright.dev/docs/locators))
+□ Run one test file with npx playwright test tests/locators.spec.ts --headed when you want to watch its browser actions. ([playwright.dev](https://playwright.dev/docs/running-tests?utm_source=openai))
+
+Verified course plan date: 2026-11-04

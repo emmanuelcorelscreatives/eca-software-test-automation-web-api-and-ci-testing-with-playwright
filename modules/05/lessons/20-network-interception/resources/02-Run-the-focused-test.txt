@@ -1,0 +1,7 @@
+Software Test Automation: Web, API and CI Testing with Playwright — Lesson 20: Network Interception
+Resource: Run the focused test
+Purpose: Execute the interception example from the existing Playwright project directory.
+
+npx playwright test tests/network-interception.spec.ts
+
+Verified course plan date: 2026-11-04

@@ -1,0 +1,17 @@
+Software Test Automation: Web, API and CI Testing with Playwright — Lesson 2: Test Scope
+Resource: Retail risk-map worksheet
+Purpose: A completed example and reusable structure for choosing a primary test boundary for each risk.
+
+Behavior	Failure	Impact	Chance	Boundary	Proof / reason
+Place order	Confirmation missing	High	Medium	Browser	Customer sees confirmation and total
+Update cart	Wrong quantity shown	Medium	Medium	Browser	Quantity and subtotal update on screen
+Create order	Stored total wrong	High	Medium	API	Saved order total matches accepted amount
+Read order	Other customer's order exposed	High	Medium	API	Unauthorized customer is denied
+Reserve stock	Sold-out item accepted	High	Medium	API	Sold-out request is refused
+Apply expired coupon	Expired discount granted	Medium	Medium	API	Service rejects expired code
+Calculate discount	Threshold math wrong	Medium	Medium	Unit	Below and at threshold give specified amounts
+Calculate shipping	Free-shipping limit wrong	Medium	Medium	Unit	Just below and at limit give specified fees
+
+Make your own map using the same six columns. For each row, name one feared failure and one distinct piece of proof. Treat chance ratings as estimates to revisit when you learn more about the product.
+
+Verified course plan date: 2026-11-04

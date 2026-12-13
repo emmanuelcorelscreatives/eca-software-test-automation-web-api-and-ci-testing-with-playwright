@@ -1,0 +1,13 @@
+Software Test Automation: Web, API and CI Testing with Playwright — Lesson 34: Traces and Artifacts
+Resource: Artifact review checklist
+Purpose: A short handoff guide for locating useful failure evidence and handling it carefully.
+
+1. Identify the failed test and attempt in the HTML report. Its detailed view provides errors, steps, and a way to open the trace. ([playwright.dev](https://playwright.dev/docs/trace-viewer-intro?utm_source=openai))
+2. Read the failing step, then the immediately preceding action. Trace Viewer provides an action timeline and before-and-after page snapshots. ([playwright.dev](https://playwright.dev/docs/next/trace-viewer?utm_source=openai))
+3. Check the failure screenshot for the final visible page state. The only-on-failure mode saves screenshots for failed attempts. ([playwright.dev](https://playwright.dev/docs/api/class-testoptions?utm_source=openai))
+4. Compare a relevant console message or network event with the selected action. Do not infer a request from an empty Network view. ([playwright.dev](https://playwright.dev/docs/trace-viewer-intro?utm_source=openai))
+5. Confirm which attempts have traces: retain-on-failure keeps traces for failed attempts, including failed attempts followed by a passing retry. ([playwright.dev](https://playwright.dev/docs/test-use-options?utm_source=openai))
+6. Treat traces, reports, and logs as potentially sensitive; review them and use trusted, access-controlled sharing. ([playwright.dev](https://playwright.dev/docs/ci-intro?utm_source=openai))
+7. Tell the next reviewer the test name, failed attempt, failing step, observed page state, and where to find the relevant attachment. Do not add a cause that the evidence has not established.
+
+Verified course plan date: 2026-11-04

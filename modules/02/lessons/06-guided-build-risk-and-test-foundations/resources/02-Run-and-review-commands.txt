@@ -1,0 +1,12 @@
+Software Test Automation: Web, API and CI Testing with Playwright — Lesson 6: Guided Build: Risk and Test Foundations
+Resource: Run and review commands
+Purpose: Run the single journey and inspect its recorded result.
+
+From the Playwright project directory, with its existing project named chromium:
+
+npx playwright test tests/checkout-critical.spec.ts --project=chromium --reporter=html
+npx playwright show-report
+
+In the report, select 'customer completes checkout for one backpack'. Record the actual outcome, project name, run date, and application address. Preserve a copy of the generated playwright-report directory together with tests/checkout-critical.spec.ts and the project's dependency lockfile before another run replaces the report.
+
+Verified course plan date: 2026-11-04

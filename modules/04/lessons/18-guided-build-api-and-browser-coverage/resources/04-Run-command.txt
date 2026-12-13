@@ -1,0 +1,8 @@
+Software Test Automation: Web, API and CI Testing with Playwright — Lesson 18: Guided Build: API and Browser Coverage
+Resource: Run command
+Purpose: Execute only the two guided-build checks in the existing Playwright project.
+
+npx playwright test tests/booking-coverage.spec.ts --project=chromium
+
+
+Verified course plan date: 2026-11-04

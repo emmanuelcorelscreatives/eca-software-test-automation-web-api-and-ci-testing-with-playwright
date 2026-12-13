@@ -1,0 +1,24 @@
+Software Test Automation: Web, API and CI Testing with Playwright — Lesson 29: Viewport Projects
+Resource: playwright.config.ts
+Purpose: Minimal configuration with desktop and mobile projects; merge the project entries with any existing shared configuration.
+
+import { defineConfig, devices } from '@playwright/test';
+
+export default defineConfig({
+  testDir: './tests',
+  projects: [
+    {
+      name: 'desktop-chromium',
+      use: {
+        ...devices['Desktop Chrome'],
+        viewport: { width: 1280, height: 800 },
+      },
+    },
+    {
+      name: 'mobile-chromium',
+      use: { ...devices['Pixel 5'] },
+    },
+  ],
+});
+
+Verified course plan date: 2026-11-04

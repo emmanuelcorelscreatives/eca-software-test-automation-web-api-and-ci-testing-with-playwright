@@ -1,0 +1,4 @@
+<!doctype html><html lang="en"><title>Local fruit list</title><main><h1>Fruit list</h1><ul></ul></main>
+<script>fetch('/api/fruits').then(r => r.json()).then(items => {
+for (const item of items) { const li = document.createElement('li'); li.textContent = item.name; document.querySelector('ul').append(li); }
+});</script></html>

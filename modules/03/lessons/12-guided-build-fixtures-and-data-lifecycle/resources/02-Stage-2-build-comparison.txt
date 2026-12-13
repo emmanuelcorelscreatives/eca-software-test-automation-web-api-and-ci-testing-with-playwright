@@ -1,0 +1,24 @@
+Software Test Automation: Web, API and CI Testing with Playwright — Lesson 12: Guided Build: Fixtures and Data Lifecycle
+Resource: Stage 2 build comparison
+Purpose: Preserve the original acceptance condition and review fixture ownership after editing.
+
+Save as docs/stage-2-build.md
+
+Before the fixture change
+- Critical acceptance condition: the signed-in role sees its own booking reference on /bookings.
+- Starting-state dependency to remove: ____________________
+- Existing assertion or equivalent code location: ____________________
+
+After the fixture change
+- Member test requests memberBooking; agent test requests agentBooking.
+- Each role loads only its approved saved authentication state.
+- Each requested fixture generates a distinct reference and saves its create response ID.
+- The owning role deletes only that saved ID; the browser context closes even when deletion fails.
+- The exact owner-visible acceptance condition remains in each test.
+- Actual run command: npx playwright test tests/booking.spec.ts --workers=1
+- Actual observed result and any ID-specific cleanup issue: ____________________
+- Compare the original acceptance assertion with the edited assertions: ____________________
+
+Do not record credentials or the contents of saved authentication state here.
+
+Verified course plan date: 2026-11-04

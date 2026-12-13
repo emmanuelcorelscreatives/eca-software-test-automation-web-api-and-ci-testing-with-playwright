@@ -1,0 +1,9 @@
+Software Test Automation: Web, API and CI Testing with Playwright — Lesson 26: Accessibility Automation
+Resource: Accessibility scan commands
+Purpose: Commands for installing the integration, running one test with an HTML report, and opening that report. Playwright documents the test and report commands. ([github.com](https://github.com/dequelabs/axe-core-npm/blob/develop/packages/playwright/README.md?utm_source=openai))
+
+npm install -D @axe-core/playwright
+npx playwright test tests/checkout-accessibility.spec.ts --reporter=html
+npx playwright show-report
+
+Verified course plan date: 2026-11-04

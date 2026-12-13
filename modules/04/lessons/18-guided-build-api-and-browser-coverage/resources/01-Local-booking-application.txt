@@ -1,0 +1,109 @@
+Software Test Automation: Web, API and CI Testing with Playwright — Lesson 18: Guided Build: API and Browser Coverage
+Resource: Local booking application
+Purpose: A small live application for the guided demonstration; save as app.mjs in an existing Node.js Playwright project.
+
+import { createServer } from 'node:http';
+import { randomUUID } from 'node:crypto';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+
+const file = join(process.cwd(), '.demo-data', 'bookings.json');
+mkdirSync(dirname(file), { recursive: true });
+if (!existsSync(file)) writeFileSync(file, '{}');
+const readBookings = () => JSON.parse(readFileSync(file, 'utf8'));
+const saveBookings = (bookings) => writeFileSync(file, JSON.stringify(bookings, null, 2));
+
+function sendJson(res, status, value) {
+  res.writeHead(status, {
+    'content-type': 'application/json; charset=utf-8',
+    'cache-control': 'no-store'
+  });
+  res.end(JSON.stringify(value));
+}
+
+const html = `<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Book a time</title></head>
+<body>
+  <h1>Book a time</h1>
+  <form id="booking-form">
+    <label for="customer">Customer name</label>
+    <input id="customer" name="customer" required>
+    <label for="slot">Time slot</label>
+    <select id="slot" name="slot">
+      <option value="morning">Morning</option>
+      <option value="afternoon">Afternoon</option>
+    </select>
+    <button type="submit">Reserve</button>
+  </form>
+  <p role="status" id="status"></p>
+  <p id="confirmation" hidden>Reference: <span data-testid="booking-reference"></span></p>
+  <script>
+    document.getElementById('booking-form').addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const customerName = document.getElementById('customer').value;
+      const slot = document.getElementById('slot').value;
+      const response = await fetch('/api/bookings', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ customerName, slot })
+      });
+      const status = document.getElementById('status');
+      if (!response.ok) {
+        status.textContent = 'Reservation unavailable';
+        return;
+      }
+      const booking = await response.json();
+      document.getElementById('booking-reference').textContent = booking.id;
+      document.getElementById('confirmation').hidden = false;
+      status.textContent = 'Booking confirmed';
+    });
+  </script>
+</body>
+</html>`;
+
+createServer(async (req, res) => {
+  const path = new URL(req.url, 'http://127.0.0.1').pathname;
+  if (req.method === 'GET' && path === '/health') {
+    return sendJson(res, 200, { ready: true });
+  }
+  if (req.method === 'GET' && path === '/') {
+    res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' });
+    return res.end(html);
+  }
+  if (req.method === 'POST' && path === '/api/bookings') {
+    let input;
+    try {
+      let body = '';
+      for await (const chunk of req) body += chunk;
+      input = JSON.parse(body);
+    } catch {
+      return sendJson(res, 400, { error: 'Invalid JSON' });
+    }
+    if (typeof input.customerName !== 'string' || !input.customerName.trim() ||
+        !['morning', 'afternoon'].includes(input.slot)) {
+      return sendJson(res, 400, { error: 'Invalid booking' });
+    }
+    const booking = {
+      id: randomUUID(),
+      customerName: input.customerName,
+      slot: input.slot,
+      status: 'confirmed'
+    };
+    const bookings = readBookings();
+    bookings[booking.id] = booking;
+    saveBookings(bookings);
+    return sendJson(res, 201, booking);
+  }
+  if (req.method === 'GET' && path.startsWith('/api/bookings/')) {
+    const id = path.slice('/api/bookings/'.length);
+    const bookings = readBookings();
+    return Object.hasOwn(bookings, id)
+      ? sendJson(res, 200, bookings[id])
+      : sendJson(res, 404, { error: 'Booking not found' });
+  }
+  sendJson(res, 404, { error: 'Not found' });
+}).listen(4173, '127.0.0.1');
+
+
+Verified course plan date: 2026-11-04

@@ -1,0 +1,63 @@
+Software Test Automation: Web, API and CI Testing with Playwright — Lesson 16: Negative Cases
+Resource: demo-server.mjs
+Purpose: A small local booking service with explicit validation, role, and duplicate-id rules for the runnable demonstration.
+
+import { createServer } from 'node:http';
+
+const writerToken = process.env.TEST_WRITER_TOKEN;
+const viewerToken = process.env.TEST_VIEWER_TOKEN;
+if (!writerToken || !viewerToken || writerToken === viewerToken) {
+  throw new Error('Set distinct TEST_WRITER_TOKEN and TEST_VIEWER_TOKEN values');
+}
+
+const bookings = new Map();
+const reply = (res, status, body) => {
+  res.writeHead(status, { 'content-type': 'application/json' });
+  res.end(JSON.stringify(body));
+};
+
+createServer(async (req, res) => {
+  const url = new URL(req.url, 'http://127.0.0.1:4173');
+  const authorization = req.headers.authorization;
+  const role = authorization === `Bearer ${writerToken}` ? 'writer'
+    : authorization === `Bearer ${viewerToken}` ? 'viewer' : null;
+
+  if (req.method === 'GET' && url.pathname === '/health') {
+    return reply(res, 200, { ready: true });
+  }
+  if (!role) return reply(res, 401, { code: 'UNAUTHENTICATED' });
+
+  if (req.method === 'POST' && url.pathname === '/api/bookings') {
+    if (role !== 'writer') return reply(res, 403, { code: 'FORBIDDEN' });
+    let body;
+    try {
+      let text = '';
+      for await (const chunk of req) text += chunk;
+      body = JSON.parse(text);
+    } catch {
+      return reply(res, 400, { code: 'INVALID_JSON' });
+    }
+    if (typeof body?.id !== 'string' || !body.id) {
+      return reply(res, 422, { code: 'INVALID_ID', field: 'id' });
+    }
+    if (!Number.isInteger(body.seats) || body.seats < 1) {
+      return reply(res, 422, { code: 'INVALID_SEATS', field: 'seats' });
+    }
+    if (bookings.has(body.id)) {
+      return reply(res, 409, { code: 'BOOKING_EXISTS' });
+    }
+    const booking = { id: body.id, seats: body.seats };
+    bookings.set(body.id, booking);
+    return reply(res, 201, booking);
+  }
+
+  if (req.method === 'GET' && url.pathname.startsWith('/api/bookings/')) {
+    const id = decodeURIComponent(url.pathname.slice('/api/bookings/'.length));
+    const booking = bookings.get(id);
+    return booking ? reply(res, 200, booking)
+      : reply(res, 404, { code: 'NOT_FOUND' });
+  }
+  return reply(res, 404, { code: 'NOT_FOUND' });
+}).listen(4173, '127.0.0.1');
+
+Verified course plan date: 2026-11-04

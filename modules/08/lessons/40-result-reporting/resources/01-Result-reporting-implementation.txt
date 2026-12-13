@@ -1,0 +1,89 @@
+Software Test Automation: Web, API and CI Testing with Playwright — Lesson 40: Result Reporting
+Resource: Result-reporting implementation
+Purpose: Copyable additions for an existing Playwright project and GitHub Actions job.
+
+In playwright.config.ts, merge these settings into the existing defineConfig call; retain your existing projects, webServer, and other use settings:
+
+reporter: [
+  ['line'],
+  ['json', { outputFile: 'reporting-results.json' }],
+  ['html', { outputFolder: 'playwright-report', open: 'never' }],
+],
+use: {
+  // Keep other existing use options here.
+  screenshot: 'only-on-failure',
+  trace: 'retain-on-failure',
+},
+
+Create scripts/report-summary.mjs:
+
+import { readFileSync, appendFileSync } from 'node:fs';
+
+const target = process.env.GITHUB_STEP_SUMMARY;
+if (!target) throw new Error('GITHUB_STEP_SUMMARY is required');
+
+const build = `Commit: ${process.env.GITHUB_SHA ?? 'unknown'}; run: ${process.env.GITHUB_RUN_ID ?? 'unknown'}; attempt: ${process.env.GITHUB_RUN_ATTEMPT ?? 'unknown'}`;
+let report;
+try {
+  report = JSON.parse(readFileSync('reporting-results.json', 'utf8'));
+} catch {
+  appendFileSync(target, `## Playwright result\n\n${build}\n\nNo Playwright result file was produced. Inspect the test step.\n`);
+  process.exitCode = 1;
+}
+
+if (report) {
+  const failures = [];
+  const clean = value => String(value ?? '').replace(/[\r\n|`<>]/g, ' ').slice(0, 160);
+  function visit(suite, parents = []) {
+    const titles = suite.title ? [...parents, suite.title] : parents;
+    for (const spec of suite.specs ?? []) {
+      for (const test of spec.tests ?? []) {
+        if (test.status === 'unexpected') {
+          failures.push(`- ${clean(test.projectName)}: ${clean([...titles, spec.title].filter(Boolean).join(' — '))} (${clean(spec.file || suite.file)}:${spec.line})`);
+        }
+      }
+    }
+    for (const child of suite.suites ?? []) visit(child, titles);
+  }
+  for (const suite of report.suites ?? []) visit(suite);
+  const { expected = 0, unexpected = 0, flaky = 0, skipped = 0 } = report.stats ?? {};
+  const lines = [
+    '## Playwright result',
+    '',
+    build,
+    '',
+    `Expected: ${expected}; unexpected: ${unexpected}; flaky: ${flaky}; skipped: ${skipped}.`,
+    '',
+    '### Unexpected outcomes',
+    ...(failures.length ? failures : ['- None reported.']),
+    '',
+    `Report artifact: playwright-report-${process.env.GITHUB_RUN_ATTEMPT ?? 'unknown'}. Download it from this run's Artifacts section.`,
+    '',
+  ];
+  appendFileSync(target, lines.join('\n'));
+}
+
+In .github/workflows/playwright.yml, add these steps immediately after the existing test step. Keep its existing installation and controlled-build steps. Do not set continue-on-error on the test step:
+
+      - name: Publish test summary
+        if: ${{ !cancelled() }}
+        run: node scripts/report-summary.mjs
+      - name: Upload Playwright report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-report-${{ github.run_attempt }}
+          path: playwright-report/
+          if-no-files-found: error
+          retention-days: 7
+
+The existing test step must still run: npx playwright test
+
+Add these generated paths to .gitignore if not already ignored:
+reporting-results.json
+playwright-report/
+test-results/
+
+For a downloaded, extracted HTML report, run npx playwright show-report followed by the extracted report folder path. Use approved synthetic data, review captured material before upload, and keep the repository's read access limited to intended reviewers.
+
+Verified course plan date: 2026-11-04

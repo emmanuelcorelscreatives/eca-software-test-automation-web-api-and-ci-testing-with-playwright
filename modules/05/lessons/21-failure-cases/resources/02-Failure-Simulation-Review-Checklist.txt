@@ -1,0 +1,40 @@
+Software Test Automation: Web, API and CI Testing with Playwright — Lesson 21: Failure Cases
+Resource: Failure Simulation Review Checklist
+Purpose: A reusable review checklist for keeping dependency failure tests deterministic, bounded, and focused on visible recovery behavior.
+
+FAILURE SIMULATION REVIEW CHECKLIST
+
+Scope
+[ ] The test names one exact dependency request.
+[ ] The route pattern cannot intercept unrelated requests.
+[ ] The test states which browser and application behavior remains real.
+[ ] The test states exactly which dependency outcome is replaced.
+[ ] Only one failure condition is introduced by the test.
+
+Slow response
+[ ] The simulated delay is intentional and bounded.
+[ ] The delay is inside the dependency handler, not used to synchronize assertions.
+[ ] The test asserts a meaningful pending or progress state.
+[ ] The test uses an observable assertion for the eventual result.
+
+Invalid response shape
+[ ] The response status remains appropriate for the malformed-body scenario.
+[ ] The payload violates one expectation that the application should validate.
+[ ] The test performs the real user action that triggers the request.
+[ ] The test asserts visible recovery rather than checking only the mocked object.
+[ ] Stale success or loading information is not left visible.
+
+Failed request
+[ ] The test deliberately chooses a transport failure or a server response failure.
+[ ] A transport failure uses a specific abort reason when useful.
+[ ] A server failure uses an explicit response status.
+[ ] The assertion checks stable product behavior rather than browser-specific error wording.
+
+Reviewability
+[ ] The test name identifies the simulated condition and expected response.
+[ ] Repeated runs produce the same dependency condition.
+[ ] The expected recovery message or state is clear in the test result.
+[ ] The test does not depend on a real service failing at a convenient moment.
+[ ] The test can run independently of the other failure simulations.
+
+Verified course plan date: 2026-11-04

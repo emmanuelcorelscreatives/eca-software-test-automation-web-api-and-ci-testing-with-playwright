@@ -1,0 +1,85 @@
+Software Test Automation: Web, API and CI Testing with Playwright — Lesson 19: Challenge and Review: API and Browser Coverage
+Resource: Stage 3 backend-mismatch evidence worksheet
+Purpose: Structured evidence record for reproducing, reviewing, and explaining the challenge result.
+
+STAGE 3: API AND BROWSER COVERAGE — CHALLENGE EVIDENCE
+
+1. JOURNEY
+Test file:
+Test name:
+Browser project:
+Application build or revision:
+Base environment name:
+
+2. BUSINESS ACCEPTANCE CONDITION
+When the interface reports:
+
+The stored record must contain:
+- Identity condition:
+- Ownership condition:
+- Payment condition:
+- Fulfillment or booking condition:
+
+3. CONTROLLED INPUT OR CONFIGURATION
+Scenario name:
+Seed command:
+Other relevant input:
+Sensitive values excluded from this record:
+
+4. ORIGINAL INSUFFICIENT ASSERTION
+Original assertion:
+
+What that assertion actually proved:
+
+What it did not observe:
+
+5. RECORD CORRELATION
+Identifier displayed or exposed by the interface:
+Identifier requested through the service boundary:
+Do the identifiers match? Yes / No
+
+6. EXPECTED-VERSUS-OBSERVED RECORD
+Copy the actual attachment content here. Do not rewrite or normalize the values.
+
+{
+  "expected": {
+  },
+  "observed": {
+  }
+}
+
+7. FAILURE REVIEW
+Did the interface success assertion pass? Yes / No
+Did the order-read response succeed? Yes / No
+Which business assertion failed?
+Expected value:
+Observed value:
+
+8. CORRECTION
+Assertion or evidence added:
+
+Why this correction detects the meaningful mismatch:
+
+Why the expected value was not changed to match the seeded defect:
+
+9. HEALTHY COMPARISON
+Restore command:
+Rerun command:
+Result from the unchanged strengthened test:
+
+10. IMPACT AND LIMITATION
+Potential user or business impact:
+
+Boundary verified by this test:
+
+Important outcome not independently verified by this test:
+
+11. REVIEW DECISION
+Confirmed application defect / Test defect / Environment issue / Inconclusive
+
+Evidence supporting the classification:
+
+Recommended next diagnostic or corrective action:
+
+
+Verified course plan date: 2026-11-04

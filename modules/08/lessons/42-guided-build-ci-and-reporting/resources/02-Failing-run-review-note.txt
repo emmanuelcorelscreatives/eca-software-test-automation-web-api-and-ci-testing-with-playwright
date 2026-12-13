@@ -1,0 +1,18 @@
+Software Test Automation: Web, API and CI Testing with Playwright — Lesson 42: Guided Build: CI and Reporting
+Resource: Failing-run review note
+Purpose: A concise record that ties a failed CI journey to its acceptance condition and inspectable evidence.
+
+Workflow and run number:
+Repository branch and commit:
+Run setting or tested environment:
+Job and step that failed:
+Journey and test name:
+Acceptance condition:
+Observed result from this run:
+Likely user-visible impact, limited to what the evidence supports:
+Artifact name and restricted run location:
+Next diagnostic step:
+
+If installation, server startup, or artifact upload failed, record that separately. Do not fill in an application result that the tests never reached.
+
+Verified course plan date: 2026-11-04

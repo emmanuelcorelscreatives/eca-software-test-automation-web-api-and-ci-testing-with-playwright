@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><title>Local task review</title>
+  <style>
+    body { margin: 24px; color: #172638; font: 16px "DejaVu Sans", sans-serif; }
+    .todoapp { box-sizing: border-box; width: 420px; padding: 20px; background: #f4f7fd; border: 1px solid #94a7c0; }
+    h1 { margin: 0 0 16px; font-size: 24px; }
+    input { font: inherit; }
+    ul { padding: 0; margin: 16px 0 0; }
+    .task { display: flex; align-items: center; gap: 12px; padding: 12px; background: white; border: 1px solid #94a7c0; }
+    .task input { margin: 0; width: 16px; height: 16px; accent-color: #1f5b40; }
+    .completed .task-title { text-decoration: line-through; }
+    .seeded .completed .task-title { text-decoration: none; }
+    .state { margin-left: auto; color: #1f5b40; font-size: 13px; }
+  </style>
+</head>
+<body>
+  <main class="todoapp">
+    <h1>Task review</h1>
+    <form id="add-task">
+      <input aria-label="New task" placeholder="What needs to be done?" required maxlength="40">
+    </form>
+    <ul class="todo-list" aria-label="Tasks"></ul>
+  </main>
+  <script>
+    const form = document.querySelector('#add-task');
+    const entry = form.querySelector('input');
+    const list = document.querySelector('.todo-list');
+    form.addEventListener('submit', event => {
+      event.preventDefault();
+      const text = entry.value.trim();
+      if (!text) return;
+      const row = document.createElement('li');
+      row.className = 'task';
+      const toggle = document.createElement('input');
+      toggle.type = 'checkbox';
+      toggle.setAttribute('aria-label', `Complete ${text}`);
+      const title = document.createElement('span');
+      title.className = 'task-title';
+      title.textContent = text;
+      const state = document.createElement('span');
+      state.className = 'state';
+      state.textContent = 'Open';
+      toggle.addEventListener('change', () => {
+        row.classList.toggle('completed', toggle.checked);
+        state.textContent = toggle.checked ? 'Completed' : 'Open';
+      });
+      row.append(toggle, title, state);
+      list.append(row);
+      form.reset();
+    });
+  </script>
+</body>
+</html>

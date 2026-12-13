@@ -1,0 +1,36 @@
+Software Test Automation: Web, API and CI Testing with Playwright — Lesson 48: Guided Build: Capstone Quality Review
+Resource: Capstone start-here and run record
+Purpose: Copyable reviewer instructions and run-entry fields. Playwright command and report behavior follows its official documentation. ([playwright.dev](https://playwright.dev/docs/test-cli?utm_source=openai))
+
+START-HERE.md
+Purpose: [one sentence naming the business journey and assessed failure case]
+Application build: [identifier or 'built locally from commit …']
+Test repository commit: [commit]
+Access prerequisite: [approved source of test environment and roles; no secret values]
+Application startup: [actual command, or explain how the controlled build is provided]
+From repository root: npm ci
+Install browsers required by this project's configured projects: npx playwright install
+Check collected tests: npx playwright test --list
+Primary journey: [paste the verified command using the actual file path]
+Failure case: [paste the verified command using the actual file path]
+Full suite: npx playwright test --reporter=list,html
+Open latest local report: npx playwright show-report
+Find the decision: review/DECISION.md
+Find failure recovery: review/RECOVERY.md
+Find numbered evidence: review/evidence/
+
+RUN ENTRY — make a separate copy for each run
+Evidence number and run name: [ ]
+Date and time with zone: [ ]
+Application build: [ ]
+Test commit: [ ]
+Environment and Playwright projects: [ ]
+Exact command: [ ]
+Observed outcome, including any retry: [ ]
+Business assertion reached: [ ]
+Protected report or artifact location: [ ]
+Limitation or follow-up: [ ]
+
+A later HTML-report run can replace the default report directory. Preserve and identify each required report before the next run. Review artifacts for sensitive content before granting access.
+
+Verified course plan date: 2026-11-04

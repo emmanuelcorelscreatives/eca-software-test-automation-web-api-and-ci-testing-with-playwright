@@ -1,0 +1,38 @@
+Software Test Automation: Web, API and CI Testing with Playwright — Lesson 43: Challenge and Review: CI and Reporting
+Resource: ci-case.txt
+Purpose: Prepared exercise evidence for distinguishing a checkout-test failure from a separate report-upload warning.
+
+CASE CI-43 — CONTROLLED PRACTICE EVIDENCE
+This is an exercise case, not the output of a run performed during this lesson.
+Build: exercise build B, a changed controlled application build.
+Target: controlled test environment. Record the actual run reference and commit separately if you repeat this case in a repository.
+
+Pipeline input: .github/workflows/playwright.yml
+Playwright configuration excerpt from the exercise project:
+  reporter: [['html', { open: 'never }]],
+The intended configuration line is:
+  reporter: [['html', { open: 'never' }]],
+No HTML outputFolder override is set; the report folder is playwright-report/.
+
+Recorded step outcomes for the exercise:
+Install dependencies — completed.
+Install Playwright Browsers — completed.
+Run Playwright tests — failed after starting the checkout test.
+
+Failure excerpt supplied for analysis:
+1) [chromium] › tests/checkout.spec.ts:31:5 › guest checkout › shows an order confirmation
+Error: expect(locator).toContainText(expected) failed
+Locator: getByRole('status')
+Expected substring: "Order confirmed"
+Received string: "Payment could not be completed"
+at tests/checkout.spec.ts:48:49
+
+Exercise file inventory after the test step:
+playwright-report/index.html
+
+Upload report — ran after the test failure and produced this warning:
+No files were found with the provided path: reports/playwright/. No artifacts will be uploaded.
+
+What this packet does not establish: whether an order was stored, whether a payment was charged, what caused the status message, whether another build behaves the same way, or the outcome of a rerun.
+
+Verified course plan date: 2026-11-04

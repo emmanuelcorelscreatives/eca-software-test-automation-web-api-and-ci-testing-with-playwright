@@ -1,0 +1,109 @@
+Software Test Automation: Web, API and CI Testing with Playwright — Lesson 21: Failure Cases
+Resource: failure-cases.spec.ts
+Purpose: Complete reproducible Playwright example for a slow response, invalid response shape, and failed connection.
+
+import { test, expect, type Page } from '@playwright/test';
+
+const INVENTORY_URL = 'https://api.example.test/inventory?sku=COURSE-21';
+const corsHeaders = { 'access-control-allow-origin': '*' };
+
+async function mountInventoryPage(page: Page) {
+  await page.setContent(`
+    <main>
+      <h1>Course bundle</h1>
+      <button type="button">Check inventory</button>
+      <p role="status"></p>
+      <p role="alert" hidden></p>
+    </main>
+
+    <script>
+      const button = document.querySelector('button');
+      const status = document.querySelector('[role="status"]');
+      const alert = document.querySelector('[role="alert"]');
+
+      button.addEventListener('click', async () => {
+        status.textContent = 'Checking inventory…';
+        alert.hidden = true;
+        alert.textContent = '';
+
+        try {
+          const response = await fetch('${INVENTORY_URL}');
+          if (!response.ok) throw new Error('Inventory request failed');
+
+          const body = await response.json();
+          if (typeof body.available !== 'boolean') {
+            throw new Error('Invalid inventory response');
+          }
+
+          status.textContent = body.available ? 'In stock' : 'Out of stock';
+        } catch {
+          status.textContent = '';
+          alert.textContent = 'Inventory unavailable. Try again.';
+          alert.hidden = false;
+        }
+      });
+    </script>
+  `);
+}
+
+test.describe('inventory dependency failures', () => {
+  // Real: browser UI, click handler, fetch call, validation, and recovery message.
+  // Replaced: only the response from INVENTORY_URL.
+
+  test('shows progress during a slow inventory response', async ({ page }) => {
+    // Real: page behavior and user-visible progress.
+    // Replaced: inventory response timing and response body.
+    await page.route(INVENTORY_URL, async route => {
+      await new Promise(resolve => setTimeout(resolve, 1000));
+      await route.fulfill({
+        status: 200,
+        headers: corsHeaders,
+        json: { available: true },
+      });
+    });
+
+    await mountInventoryPage(page);
+    await page.getByRole('button', { name: 'Check inventory' }).click();
+
+    const status = page.getByRole('status');
+    await expect(status).toHaveText('Checking inventory…');
+    await expect(status).toHaveText('In stock');
+  });
+
+  test('recovers from an invalid inventory response shape', async ({ page }) => {
+    // Real: request, JSON parsing, validation, and recovery interface.
+    // Replaced: inventory response body only.
+    await page.route(INVENTORY_URL, route => route.fulfill({
+      status: 200,
+      headers: corsHeaders,
+      json: { available: 'yes' },
+    }));
+
+    await mountInventoryPage(page);
+    await page.getByRole('button', { name: 'Check inventory' }).click();
+
+    const alert = page.getByRole('alert');
+    await expect(alert).toBeVisible();
+    await expect(alert).toHaveText('Inventory unavailable. Try again.');
+    await expect(page.getByRole('status')).toBeEmpty();
+  });
+
+  test('recovers when the inventory request fails', async ({ page }) => {
+    // Real: request attempt, error handling, and recovery interface.
+    // Replaced: transport outcome for the inventory request.
+    await page.route(
+      INVENTORY_URL,
+      route => route.abort('connectionfailed'),
+    );
+
+    await mountInventoryPage(page);
+    await page.getByRole('button', { name: 'Check inventory' }).click();
+
+    const alert = page.getByRole('alert');
+    await expect(alert).toBeVisible();
+    await expect(alert).toHaveText('Inventory unavailable. Try again.');
+  });
+});
+
+
+Verified course plan date: 2026-11-04

@@ -1,0 +1,7 @@
+Software Test Automation: Web, API and CI Testing with Playwright — Lesson 22: Deterministic Time
+Resource: Repeat command
+Purpose: Run the supplied cutoff test three times from the Playwright project directory.
+
+npx playwright test tests/booking-cutoff.spec.ts --repeat-each=3 --workers=1
+
+Verified course plan date: 2026-11-04

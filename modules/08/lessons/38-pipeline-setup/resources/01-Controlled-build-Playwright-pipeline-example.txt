@@ -1,0 +1,128 @@
+Software Test Automation: Web, API and CI Testing with Playwright — Lesson 38: Pipeline Setup
+Resource: Controlled-build Playwright pipeline example
+Purpose: Copyable small project and GitHub Actions workflow demonstrating a locked installation, identifiable build, readiness check, test run, and server shutdown.
+
+Create the following files in a Git repository. With Node.js 24.22.2 installed locally, run `npm install` once to generate package-lock.json, and commit that generated file with the other source files. Do not commit dist or node_modules. Then run `npm ci`, `npx playwright install --with-deps chromium`, `npm run build`, and `npx playwright test`. Push the committed files to main to trigger the workflow. In an existing course project, retain your real application build/start commands, Playwright projects, and tests rather than replacing them with this small page.
+
+package.json
+{
+  "name": "controlled-booking-build",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "start:ci": "node scripts/serve.mjs"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.64.1"
+  }
+}
+
+.gitignore
+node_modules/
+dist/
+test-results/
+playwright-report/
+
+src/index.html
+<!doctype html>
+<html lang="en">
+  <head><meta charset="utf-8"><title>Booking</title></head>
+  <body>
+    <h1>Booking</h1>
+    <button type="button">Confirm booking</button>
+    <p role="status">Not booked</p>
+    <script>
+      document.querySelector('button').addEventListener('click', () => {
+        document.querySelector('[role="status"]').textContent = 'Booking confirmed';
+      });
+    </script>
+  </body>
+</html>
+
+scripts/build.mjs
+import { mkdir, copyFile } from 'node:fs/promises';
+await mkdir('dist', { recursive: true });
+await copyFile('src/index.html', 'dist/index.html');
+
+scripts/serve.mjs
+import { readFileSync } from 'node:fs';
+import { createServer } from 'node:http';
+const page = readFileSync('dist/index.html');
+const server = createServer((request, response) => {
+  if (request.url === '/health') {
+    response.writeHead(200, { 'content-type': 'text/plain' });
+    response.end('ok');
+    return;
+  }
+  if (request.url === '/') {
+    response.writeHead(200, { 'content-type': 'text/html; charset=utf-8' });
+    response.end(page);
+    return;
+  }
+  response.writeHead(404);
+  response.end();
+});
+server.listen(4173, '127.0.0.1');
+process.on('SIGTERM', () => server.close());
+
+playwright.config.ts
+import { defineConfig } from '@playwright/test';
+export default defineConfig({
+  testDir: './tests',
+  projects: [{ name: 'chromium', use: { browserName: 'chromium' } }],
+  use: { baseURL: 'http://127.0.0.1:4173' },
+  webServer: {
+    command: 'npm run start:ci',
+    url: 'http://127.0.0.1:4173/health',
+    reuseExistingServer: !process.env.CI,
+    timeout: 30_000,
+    gracefulShutdown: { signal: 'SIGTERM', timeout: 500 }
+  }
+});
+
+tests/booking.spec.ts
+import { test, expect } from '@playwright/test';
+test('booking confirmation appears', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Confirm booking' }).click();
+  await expect(page.getByRole('status')).toHaveText('Booking confirmed');
+});
+
+.github/workflows/pipeline.yml
+name: Controlled build test
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  browser-tests:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Check out tested commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Install pinned Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '24.22.2'
+      - name: Install locked packages
+        run: npm ci
+      - name: Install Chromium and system dependencies
+        run: npx playwright install --with-deps chromium
+      - name: Build application
+        run: npm run build
+      - name: Record tested build
+        run: |
+          git rev-parse HEAD
+          node --version
+          npm --version
+          npx playwright --version
+          sha256sum dist/index.html
+      - name: Run Playwright suite
+        run: npx playwright test
+
+The workflow tests the build created on its own runner. Its job log records the checked-out commit, installed tool versions, and digest of the built page. It is not a test of a separately hosted deployment.
+
+Verified course plan date: 2026-11-04

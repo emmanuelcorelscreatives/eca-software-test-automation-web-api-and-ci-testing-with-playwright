@@ -1,0 +1,106 @@
+Software Test Automation: Web, API and CI Testing with Playwright — Lesson 27: Keyboard Journeys
+Resource: tests/keyboard-journey.spec.ts
+Purpose: Complete, self-contained Playwright example for the keyboard reservation journey.
+
+import { test, expect } from '@playwright/test';
+
+test('reserve two seats using only the keyboard', async ({ page }) => {
+  await page.setContent(`
+    <!doctype html>
+    <html lang='en'>
+      <head>
+        <meta charset='utf-8'>
+        <title>Reservations</title>
+        <style>
+          body { font: 18px system-ui, sans-serif; margin: 3rem; }
+          button, input { font: inherit; }
+          button { padding: .5rem .8rem; }
+          dialog { padding: 1.5rem; min-width: 20rem; }
+          fieldset { margin: 1rem 0; }
+          fieldset label { display: block; margin: .5rem 0; }
+          button:focus-visible, input:focus-visible {
+            outline: 3px solid #174ea6;
+            outline-offset: 3px;
+          }
+        </style>
+      </head>
+      <body>
+        <button id='start'>Start reservation</button>
+        <p id='result' role='status'>No reservation yet.</p>
+        <dialog id='reservation' aria-labelledby='reservation-heading'>
+          <h2 id='reservation-heading'>Reserve seats</h2>
+          <form id='booking'>
+            <label for='passenger'>Passenger name</label>
+            <input id='passenger' name='passenger' required autofocus>
+            <fieldset>
+              <legend>Seats</legend>
+              <label><input type='radio' name='seats' value='1' checked> One seat</label>
+              <label><input type='radio' name='seats' value='2'> Two seats</label>
+            </fieldset>
+            <button type='button' id='cancel'>Cancel</button>
+            <button type='submit'>Reserve</button>
+          </form>
+        </dialog>
+        <script>
+          const dialog = document.querySelector('#reservation');
+          document.querySelector('#start').addEventListener('click', () => dialog.showModal());
+          document.querySelector('#cancel').addEventListener('click', () => dialog.close());
+          document.querySelector('#booking').addEventListener('submit', event => {
+            event.preventDefault();
+            const name = document.querySelector('#passenger').value.trim();
+            const seats = document.querySelector('input[name=seats]:checked').value;
+            document.querySelector('#result').textContent =
+              'Reservation for ' + name + ': ' + seats + ' seats.';
+            dialog.close();
+          });
+        </script>
+      </body>
+    </html>
+  `);
+
+  const start = page.getByRole('button', { name: 'Start reservation' });
+  const dialog = page.getByRole('dialog', { name: 'Reserve seats' });
+  const passenger = page.getByRole('textbox', { name: 'Passenger name' });
+  const one = page.getByRole('radio', { name: 'One seat' });
+  const two = page.getByRole('radio', { name: 'Two seats' });
+  const cancel = page.getByRole('button', { name: 'Cancel' });
+  const submit = page.getByRole('button', { name: 'Reserve', exact: true });
+  const result = page.getByRole('status');
+
+  await page.keyboard.press('Tab');
+  await expect(start).toBeFocused();
+  await expect(start).toHaveCSS('outline-width', '3px');
+
+  await page.keyboard.press('Enter');
+  await expect(dialog).toBeVisible();
+  await expect(passenger).toBeFocused();
+
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeHidden();
+  await expect(start).toBeFocused();
+
+  await page.keyboard.press('Enter');
+  await expect(dialog).toBeVisible();
+  await expect(passenger).toBeFocused();
+  await page.keyboard.type('Amina Lee');
+  await expect(passenger).toHaveValue('Amina Lee');
+
+  await page.keyboard.press('Tab');
+  await expect(one).toBeFocused();
+  await expect(one).toBeChecked();
+  await page.keyboard.press('ArrowRight');
+  await expect(two).toBeFocused();
+  await expect(two).toBeChecked();
+
+  await page.keyboard.press('Tab');
+  await expect(cancel).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(submit).toBeFocused();
+  await expect(submit).toHaveCSS('outline-width', '3px');
+  await page.keyboard.press('Enter');
+
+  await expect(dialog).toBeHidden();
+  await expect(result).toHaveText('Reservation for Amina Lee: 2 seats.');
+});
+
+Verified course plan date: 2026-11-04

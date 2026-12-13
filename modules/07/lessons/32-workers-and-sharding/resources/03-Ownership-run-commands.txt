@@ -1,0 +1,13 @@
+Software Test Automation: Web, API and CI Testing with Playwright — Lesson 32: Workers and Sharding
+Resource: Ownership run commands
+Purpose: Run the selected group serially, with two workers, and in two simultaneous local shards.
+
+npx playwright test --config=playwright.parallel.config.ts --workers=1
+npx playwright test --config=playwright.parallel.config.ts --workers=2
+
+# Start these in separate terminals without waiting between them:
+npx playwright test --config=playwright.parallel.config.ts --shard=1/2 --output=test-results-shard-1
+npx playwright test --config=playwright.parallel.config.ts --shard=2/2 --output=test-results-shard-2
+
+
+Verified course plan date: 2026-11-04

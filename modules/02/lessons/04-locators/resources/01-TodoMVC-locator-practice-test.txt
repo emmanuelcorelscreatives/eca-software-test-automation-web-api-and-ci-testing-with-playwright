@@ -1,0 +1,37 @@
+Software Test Automation: Web, API and CI Testing with Playwright — Lesson 4: Locators
+Resource: TodoMVC locator practice test
+Purpose: A complete file to type into the Playwright project and adapt to a page with similar repeated controls.
+
+File: tests/locators.spec.ts
+
+import { test } from '@playwright/test';
+
+test('locate booking review task', async ({ page }) => {
+  await page.goto('https://demo.playwright.dev/todomvc/');
+
+  const newTodo = page.getByRole('textbox', {
+    name: 'What needs to be done?',
+  });
+
+  await newTodo.fill('Review booking');
+  await newTodo.press('Enter');
+  await newTodo.fill('Review booking notes');
+  await newTodo.press('Enter');
+
+  const review = page.getByTestId('todo-item').filter({
+    has: page.getByText('Review booking', { exact: true }),
+  });
+  await review.getByRole('checkbox', { name: 'Toggle Todo' }).check();
+
+  const notes = page.getByTestId('todo-item').filter({
+    has: page.getByText('Review booking notes', { exact: true }),
+  });
+  await notes.hover();
+  await notes.getByLabel('Delete').click();
+
+  await page.getByRole('link', { name: 'Completed' }).click();
+});
+
+Run: npx playwright test tests/locators.spec.ts --headed
+
+Verified course plan date: 2026-11-04

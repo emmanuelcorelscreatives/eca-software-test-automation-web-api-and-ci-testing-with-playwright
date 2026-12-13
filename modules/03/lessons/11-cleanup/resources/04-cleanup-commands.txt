@@ -1,0 +1,32 @@
+Software Test Automation: Web, API and CI Testing with Playwright — Lesson 11: Cleanup
+Resource: cleanup-commands
+Purpose: Collects the focused test, report, dry-run, and controlled recovery commands used in the lesson.
+
+FOCUSED PLAYWRIGHT RUN
+npx playwright test tests/booking-note.spec.ts --project=chromium --workers=1
+
+OPEN THE PLAYWRIGHT REPORT
+npx playwright show-report
+
+BASH OR ZSH: RESET DRY RUN
+API_BASE_URL="http://127.0.0.1:3000" TEST_SUPPORT_TOKEN="replace-with-approved-token" node scripts/reset-test-run.mjs --run-id "pw-chromium-0-replace-with-exact-run-id" --dry-run
+
+BASH OR ZSH: APPLY AFTER REVIEW
+API_BASE_URL="http://127.0.0.1:3000" TEST_SUPPORT_TOKEN="replace-with-approved-token" node scripts/reset-test-run.mjs --run-id "pw-chromium-0-replace-with-exact-run-id" --apply
+
+POWERSHELL: SET APPROVED ENVIRONMENT VALUES
+$env:API_BASE_URL="http://127.0.0.1:3000"
+$env:TEST_SUPPORT_TOKEN="replace-with-approved-token"
+
+POWERSHELL: RESET DRY RUN
+node scripts/reset-test-run.mjs --run-id "pw-chromium-0-replace-with-exact-run-id" --dry-run
+
+POWERSHELL: APPLY AFTER REVIEW
+node scripts/reset-test-run.mjs --run-id "pw-chromium-0-replace-with-exact-run-id" --apply
+
+REVIEW DESTRUCTIVE REQUESTS IN THE PROJECT
+Search the project for this exact string:
+request.delete(
+
+
+Verified course plan date: 2026-11-04

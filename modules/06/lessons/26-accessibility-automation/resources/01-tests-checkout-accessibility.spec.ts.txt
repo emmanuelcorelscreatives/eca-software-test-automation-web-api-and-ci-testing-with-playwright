@@ -1,0 +1,38 @@
+Software Test Automation: Web, API and CI Testing with Playwright — Lesson 26: Accessibility Automation
+Resource: tests/checkout-accessibility.spec.ts
+Purpose: Complete, intentionally failing practice test. Install @axe-core/playwright in an existing Playwright project, run this file, inspect its attachment, then replace the span with a label as demonstrated. Playwright documents targeted axe scans and test attachments. ([playwright.dev](https://playwright.dev/docs/accessibility-testing?utm_source=openai))
+
+import { test, expect } from '@playwright/test';
+import AxeBuilder from '@axe-core/playwright';
+
+test('checkout review has no automatically detectable issues', async ({ page }, testInfo) => {
+  await page.setContent(`
+    <!doctype html>
+    <html lang="en">
+      <head><title>Checkout review</title></head>
+      <body>
+        <main id="checkout-review">
+          <h1>Review your order</h1>
+          <p>Order summary</p>
+          <form>
+            <span>Email for receipt</span>
+            <input id="receipt-email" type="email">
+            <button type="button">Place order</button>
+          </form>
+        </main>
+      </body>
+    </html>
+  `);
+
+  await expect(page.locator('#checkout-review')).toBeVisible();
+  const scan = await new AxeBuilder({ page }).include('#checkout-review').analyze();
+
+  await testInfo.attach('checkout-review-axe', {
+    body: JSON.stringify(scan, null, 2),
+    contentType: 'application/json',
+  });
+
+  expect(scan.violations).toEqual([]);
+});
+
+Verified course plan date: 2026-11-04

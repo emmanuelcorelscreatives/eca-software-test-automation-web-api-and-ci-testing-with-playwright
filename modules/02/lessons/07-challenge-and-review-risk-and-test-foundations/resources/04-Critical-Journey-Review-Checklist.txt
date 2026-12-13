@@ -1,0 +1,22 @@
+Software Test Automation: Web, API and CI Testing with Playwright — Lesson 7: Challenge and Review: Risk and Test Foundations
+Resource: Critical-Journey Review Checklist
+Purpose: Confirms that the retained evidence demonstrates both repeatability and meaningful defect detection.
+
+[ ] The acceptance condition was written before the result was observed.
+[ ] The known-good baseline was executed more than once.
+[ ] The exact baseline command was retained.
+[ ] The input or configuration used for the baseline was retained.
+[ ] Only one controlled application behavior changed.
+[ ] The test command, journey, browser project, and customer input remained unchanged.
+[ ] The expected and observed application results were compared directly.
+[ ] A passing test under the broken scenario triggered a review of the acceptance check.
+[ ] The corrected assertion checks the meaningful user-visible business result.
+[ ] The broken scenario fails at the intended assertion rather than an earlier incidental symptom.
+[ ] The broken scenario was repeated after the correction.
+[ ] The baseline configuration was restored.
+[ ] The restored baseline passed repeatedly.
+[ ] The reason for the correction was recorded.
+[ ] Any unresolved limitation and its effect were recorded.
+[ ] The final evidence includes the test file, configuration, commands, execution counts, and expected-versus-observed record.
+
+Verified course plan date: 2026-11-04

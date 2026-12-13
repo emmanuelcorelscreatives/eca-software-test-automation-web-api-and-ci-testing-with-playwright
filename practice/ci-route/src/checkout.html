@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Checkout</title></head>
+<body>
+  <h1>Checkout</h1>
+  <button id="place-order" type="button">Place order</button>
+  <h2 id="result" aria-live="polite"></h2>
+  <script>
+    document.getElementById('place-order').addEventListener('click', async () => {
+      const response = await fetch('/api/checkout', { method: 'POST' });
+      const result = await response.json();
+      document.getElementById('result').textContent =
+        result.status === 'confirmed' ? 'Order confirmed' : 'Order pending';
+    });
+  </script>
+</body>
+</html>

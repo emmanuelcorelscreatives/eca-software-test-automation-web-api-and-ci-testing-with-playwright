@@ -1,0 +1,99 @@
+Software Test Automation: Web, API and CI Testing with Playwright — Lesson 12: Guided Build: Fixtures and Data Lifecycle
+Resource: Booking fixture example
+Purpose: Complete role-aware fixture for a practice application whose approved member and agent accounts can create and delete their own bookings. Match the documented application contract before running.
+
+File: tests/fixtures/booking.ts
+
+import { randomUUID } from 'node:crypto';
+import { test as base, expect, type Browser, type Page } from '@playwright/test';
+
+type Role = 'member' | 'agent';
+type Booking = { page: Page; reference: string; id: string };
+type BookingFixtures = {
+  memberBooking: Booking;
+  agentBooking: Booking;
+};
+
+async function withBooking(
+  browser: Browser,
+  baseURL: string | undefined,
+  role: Role,
+  use: (booking: Booking) => Promise<void>,
+): Promise<void> {
+  if (!baseURL) throw new Error('Configure use.baseURL for the booking application');
+
+  const context = await browser.newContext({
+    baseURL,
+    storageState: `playwright/.auth/${role}.json`,
+  });
+  let bookingId: string | undefined;
+
+  try {
+    const reference = `e2e-${role}-${randomUUID()}`;
+    const created = await context.request.post(
+      new URL('/api/bookings', baseURL).toString(),
+      { data: { reference, service: 'standard' } },
+    );
+    if (created.status() !== 201) {
+      throw new Error(`${role} booking creation returned ${created.status()}`);
+    }
+
+    const body: unknown = await created.json();
+    if (
+      typeof body !== 'object' || body === null ||
+      !('id' in body) || typeof body.id !== 'string' || !body.id
+    ) {
+      throw new Error(`${role} booking creation returned no usable id`);
+    }
+    bookingId = body.id;
+
+    const page = await context.newPage();
+    await use({ page, reference, id: bookingId });
+  } finally {
+    try {
+      if (bookingId) {
+        const deleted = await context.request.delete(
+          new URL(`/api/bookings/${encodeURIComponent(bookingId)}`, baseURL).toString(),
+        );
+        if (deleted.status() !== 204) {
+          throw new Error(`${role} booking ${bookingId} cleanup returned ${deleted.status()}`);
+        }
+      }
+    } finally {
+      await context.close();
+    }
+  }
+}
+
+export const test = base.extend<BookingFixtures>({
+  memberBooking: async ({ browser, baseURL }, use) => {
+    await withBooking(browser, baseURL, 'member', use);
+  },
+  agentBooking: async ({ browser, baseURL }, use) => {
+    await withBooking(browser, baseURL, 'agent', use);
+  },
+});
+
+export { expect };
+
+File: tests/booking.spec.ts
+
+import { test, expect } from './fixtures/booking';
+
+test('member sees their prepared booking', async ({ memberBooking }) => {
+  await memberBooking.page.goto('/bookings');
+  await expect(
+    memberBooking.page.getByText(memberBooking.reference, { exact: true }),
+  ).toBeVisible();
+});
+
+test('agent sees their prepared booking', async ({ agentBooking }) => {
+  await agentBooking.page.goto('/bookings');
+  await expect(
+    agentBooking.page.getByText(agentBooking.reference, { exact: true }),
+  ).toBeVisible();
+});
+
+Configuration prerequisite: Set use.baseURL in the existing playwright.config.ts to the running practice application's origin. Provide approved cookie-based state files at playwright/.auth/member.json and playwright/.auth/agent.json; keep playwright/.auth/ ignored by Git. The practice contract used here is POST /api/bookings with { reference, service: 'standard' } returning HTTP 201 and { id: string }; DELETE /api/bookings/:id by the same owner returning HTTP 204; and /bookings displaying that owner's exact reference. Substitute your application's supported fields, routes, expected statuses, and authenticated request mechanism where they differ. A create operation that can persist a record without returning its ID needs an approved ID-recovery or compensation procedure before this fixture is used.
+
+Verified course plan date: 2026-11-04

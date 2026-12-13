@@ -1,0 +1,20 @@
+Software Test Automation: Web, API and CI Testing with Playwright — Lesson 9: Authentication State
+Resource: Private local run
+Purpose: Supply approved account values without writing passwords into test code or typed shell commands, run the role checks, and check Git handling.
+
+In a private Bash terminal, with the authorized application already running:
+
+umask 077
+read -r -p 'Application URL: ' AUTH_BASE_URL; export AUTH_BASE_URL
+read -r -p 'Admin email: ' ADMIN_EMAIL; export ADMIN_EMAIL
+read -r -s -p 'Admin password: ' ADMIN_PASSWORD; echo; export ADMIN_PASSWORD
+read -r -p 'Shopper email: ' SHOPPER_EMAIL; export SHOPPER_EMAIL
+read -r -s -p 'Shopper password: ' SHOPPER_PASSWORD; echo; export SHOPPER_PASSWORD
+npx playwright test
+
+git check-ignore playwright/.auth/admin.json playwright/.auth/shopper.json
+git ls-files playwright/.auth
+
+The first Git command should identify the ignored files. The second should list no tracked authentication files. If a session is invalid, run the normal test command again with approved account values so setup signs in afresh; do not substitute the other role's state. Do not paste passwords into commands, reports, or troubleshooting messages.
+
+Verified course plan date: 2026-11-04

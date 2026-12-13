@@ -1,0 +1,11 @@
+Software Test Automation: Web, API and CI Testing with Playwright — Lesson 28: Visual Baselines
+Resource: Visual baseline review
+Purpose: Help approve an initial image or evaluate a later difference deliberately.
+
+Initial image: Does it show the intended task text and completed state? Is the component fully visible? Is there any loading state, overlay, or unintended content?
+Reproduction: Does the same test capture a comparable image against the same application build, browser project, and rendering environment?
+Difference: Inspect expected, actual, and difference images. Is the changed area important? Is it an approved design change, an application regression, or an unstable capture condition?
+Tolerance: Control the data and rendering first. Change comparison thresholds only after inspecting the specific variation they would permit.
+Approval: Update only the affected snapshot for an authorized design change. Review the replacement image and commit it with the related test or application change; otherwise retain the existing baseline.
+
+Verified course plan date: 2026-11-04

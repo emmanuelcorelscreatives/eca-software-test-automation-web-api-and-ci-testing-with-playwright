@@ -1,0 +1,101 @@
+Software Test Automation: Web, API and CI Testing with Playwright — Lesson 9: Authentication State
+Resource: Role-specific Playwright files
+Purpose: Complete example for an authorized local storefront whose sign-in page has Email, Password, and Sign in controls; whose /account page exposes a test ID named account-role with Admin or Shopper text; and whose /admin page shows Admin dashboard to an admin and Access denied to a shopper. Replace these application-specific contracts with your authorized application's real ones.
+
+Create or merge these files into the existing Playwright project.
+
+.gitignore — add:
+playwright/.auth/
+
+playwright.config.ts:
+import { defineConfig } from '@playwright/test';
+
+const baseURL = process.env.AUTH_BASE_URL;
+if (!baseURL) {
+  throw new Error('Set AUTH_BASE_URL for the authorized application');
+}
+
+export default defineConfig({
+  testDir: './tests',
+  use: {
+    baseURL,
+    trace: 'off',
+    screenshot: 'off',
+    video: 'off',
+  },
+  projects: [
+    {
+      name: 'setup',
+      testMatch: /auth\.setup\.ts/,
+      use: { storageState: { cookies: [], origins: [] } },
+    },
+    {
+      name: 'admin',
+      testMatch: /admin\.spec\.ts/,
+      use: { storageState: 'playwright/.auth/admin.json' },
+      dependencies: ['setup'],
+    },
+    {
+      name: 'shopper',
+      testMatch: /shopper\.spec\.ts/,
+      use: { storageState: 'playwright/.auth/shopper.json' },
+      dependencies: ['setup'],
+    },
+  ],
+});
+
+tests/auth.setup.ts:
+import { test as setup, expect, type Page } from '@playwright/test';
+import { mkdirSync } from 'node:fs';
+import { dirname } from 'node:path';
+
+async function signIn(
+  page: Page,
+  role: 'Admin' | 'Shopper',
+  stateFile: string,
+) {
+  const email = process.env[role === 'Admin' ? 'ADMIN_EMAIL' : 'SHOPPER_EMAIL'];
+  const password = process.env[role === 'Admin' ? 'ADMIN_PASSWORD' : 'SHOPPER_PASSWORD'];
+  if (!email || !password) {
+    throw new Error(`Missing approved ${role} login environment variables`);
+  }
+
+  await page.goto('/login');
+  await page.getByLabel('Email').fill(email);
+  await page.getByLabel('Password').fill(password);
+  await page.getByRole('button', { name: 'Sign in' }).click();
+  await page.goto('/account');
+  await expect(page.getByTestId('account-role')).toHaveText(role);
+  mkdirSync(dirname(stateFile), { recursive: true });
+  await page.context().storageState({ path: stateFile });
+}
+
+setup('admin session', async ({ page }) => {
+  await signIn(page, 'Admin', 'playwright/.auth/admin.json');
+});
+
+setup('shopper session', async ({ page }) => {
+  await signIn(page, 'Shopper', 'playwright/.auth/shopper.json');
+});
+
+tests/admin.spec.ts:
+import { test, expect } from '@playwright/test';
+
+test('admin session has admin access', async ({ page }) => {
+  await page.goto('/account');
+  await expect(page.getByTestId('account-role')).toHaveText('Admin');
+  await page.goto('/admin');
+  await expect(page.getByRole('heading', { name: 'Admin dashboard' })).toBeVisible();
+});
+
+tests/shopper.spec.ts:
+import { test, expect } from '@playwright/test';
+
+test('shopper session is denied admin access', async ({ page }) => {
+  await page.goto('/account');
+  await expect(page.getByTestId('account-role')).toHaveText('Shopper');
+  await page.goto('/admin');
+  await expect(page.getByRole('heading', { name: 'Access denied' })).toBeVisible();
+});
+
+Verified course plan date: 2026-11-04

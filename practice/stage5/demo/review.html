@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Review booking</title>
+  <style>
+    html { font-family: "DejaVu Sans", sans-serif; }
+    body { margin: 0; background: #f3f5f8; color: #16213a; }
+    main {
+      width: 600px;
+      margin: 60px auto;
+      padding: 28px;
+      background: white;
+      border: 1px solid #ccd4df;
+      border-radius: 12px;
+    }
+    h1 { margin: 0 0 16px; }
+    .summary { margin-top:16px; padding: 16px; background: #e8f2fc; }
+    button {
+      margin-top: 20px;
+      padding: 12px 18px;
+      background: #1449a2;
+      color: white;
+      border: 0;
+      border-radius: 6px;
+    }
+    button:focus-visible { outline: 3px solid #f59e0b; outline-offset: 3px; }
+    #status { min-height: 24px; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Review booking</h1>
+    <section class="summary" aria-label="Booking summary">
+      <p>One night · Standard room</p>
+      <p>Total: $120</p>
+    </section>
+    <button type="button" onclick="document.querySelector('#status').textContent='Booking confirmed'">Confirm booking</button>
+    <p id="status" role="status"></p>
+  </main>
+</body>
+</html>

@@ -1,0 +1,7 @@
+Software Test Automation: Web, API and CI Testing with Playwright — Lesson 5: Assertions and Waiting
+Resource: Observable-wait practice
+Purpose: Apply the lesson's waiting pattern to an existing browser test.
+
+Choose one existing browser test that uses a fixed delay. Write down the action immediately before that delay. Identify the first result a user should see after the action: a visible row, an enabled control, changed text, a checked box, or another specific page state. Replace the delay with an awaited Playwright web assertion for that state. Keep the assertion close to the action. Run the selected test. Then temporarily change its expected result to an obviously incorrect value, run it again, and inspect which assertion fails. Restore the correct expectation and rerun. The finished test has no fixed delay for that transition, waits for a user-observable condition, and identifies that condition when it is not reached.
+
+Verified course plan date: 2026-11-04

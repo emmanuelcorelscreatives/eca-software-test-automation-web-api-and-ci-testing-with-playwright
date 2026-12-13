@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="en">
+  <head><meta charset="utf-8"><title>Booking</title></head>
+  <body>
+    <h1>Booking</h1>
+    <button type="button">Confirm booking</button>
+    <p role="status">Not booked</p>
+    <script>
+      document.querySelector('button').addEventListener('click', () => {
+        document.querySelector('[role="status"]').textContent = 'Booking confirmed';
+      });
+    </script>
+  </body>
+</html>

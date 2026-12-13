@@ -1,0 +1,36 @@
+<!doctype html><html lang="en"><title>Stock check</title>
+    <main>
+      <h1>Course bundle</h1>
+      <button type="button">Check inventory</button>
+      <p role="status"></p>
+      <p role="alert" hidden></p>
+    </main>
+
+    <script>
+      const button = document.querySelector('button');
+      const status = document.querySelector('[role="status"]');
+      const alert = document.querySelector('[role="alert"]');
+
+      button.addEventListener('click', async () => {
+        status.textContent = 'Checking inventory…';
+        alert.hidden = true;
+        alert.textContent = '';
+
+        try {
+          const response = await fetch('/api/stock');
+          if (!response.ok) throw new Error('Inventory request failed');
+
+          const body = await response.json();
+          if (typeof body.available !== 'boolean') {
+            throw new Error('Invalid inventory response');
+          }
+
+          status.textContent = body.available ? 'In stock' : 'Out of stock';
+        } catch {
+          status.textContent = '';
+          alert.textContent = 'Inventory unavailable. Try again.';
+          alert.hidden = false;
+        }
+      });
+    </script>
+  </html>

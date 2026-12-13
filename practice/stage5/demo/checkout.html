@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Checkout sample</title>
+  <style>
+    body { margin: 0; font: 18px/1.5 system-ui, sans-serif; color: #182335; }
+    .layout { box-sizing: border-box; max-width: 1100px; margin: auto; padding: 32px; display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 40px; }
+    section, aside, details { min-width: 0; }
+    aside, details { border: 1px solid #9aa8b8; border-radius: 8px; padding: 16px; }
+    .mobile-summary { display: none; }
+    form { display: grid; gap: 12px; max-width: 420px; }
+    input, button { box-sizing: border-box; width: 100%; padding: 12px; font: inherit; }
+    button { background: #164c92; border: 0; border-radius: 6px; color: white; cursor: pointer; }
+    summary { cursor: pointer; }
+    @media (max-width: 700px) {
+      .layout { display: block; padding: 16px; }
+      .desktop-summary { display: none; }
+      .mobile-summary { display: block; margin-bottom: 24px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="layout">
+    <section>
+      <h1>Complete booking</h1>
+      <details class="mobile-summary" data-testid="mobile-summary">
+        <summary>Order summary</summary>
+        <p>City tour · $40</p>
+      </details>
+      <form id="booking">
+        <label for="guest">Guest name</label>
+        <input id="guest" name="guest" required>
+        <button type="submit">Confirm booking</button>
+      </form>
+      <p id="confirmation" role="status" hidden>Booking confirmed</p>
+    </section>
+    <aside class="desktop-summary" data-testid="desktop-summary" aria-label="Order summary">
+      <h2>Order summary</h2>
+      <p>City tour · $40</p>
+    </aside>
+  </main>
+  <script>
+    document.querySelector('#booking').addEventListener('submit', event => {
+      event.preventDefault();
+      document.querySelector('#confirmation').hidden = false;
+    });
+  </script>
+</body>
+</html>

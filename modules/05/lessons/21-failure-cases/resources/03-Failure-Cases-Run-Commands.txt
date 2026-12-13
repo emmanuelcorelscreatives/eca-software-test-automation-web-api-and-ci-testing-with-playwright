@@ -1,0 +1,17 @@
+Software Test Automation: Web, API and CI Testing with Playwright — Lesson 21: Failure Cases
+Resource: Failure Cases Run Commands
+Purpose: Commands for running the complete failure-case file or one focused simulation.
+
+Run all three failure simulations:
+npx playwright test tests/failure-cases.spec.ts --project=chromium
+
+Run only the slow-response case:
+npx playwright test tests/failure-cases.spec.ts --project=chromium -g "slow inventory response"
+
+Run only the invalid-shape case:
+npx playwright test tests/failure-cases.spec.ts --project=chromium -g "invalid inventory response shape"
+
+Run only the failed-request case:
+npx playwright test tests/failure-cases.spec.ts --project=chromium -g "inventory request fails"
+
+Verified course plan date: 2026-11-04

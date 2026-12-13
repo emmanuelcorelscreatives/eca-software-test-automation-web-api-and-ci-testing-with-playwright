@@ -1,0 +1,18 @@
+Software Test Automation: Web, API and CI Testing with Playwright — Lesson 17: Cross-Layer Verification
+Resource: Run commands
+Purpose: Run the same cross-layer test with the expected saved status and with the deliberate false-success status, using the correct environment-variable syntax for each shell.
+
+Normal run, in a terminal at the Playwright project root:
+npx playwright test tests/cross-layer.spec.ts --config=playwright.cross-layer.config.ts
+
+False-success run on macOS or Linux in a POSIX shell:
+DEMO_FALSE_SUCCESS=1 npx playwright test tests/cross-layer.spec.ts --config=playwright.cross-layer.config.ts
+
+False-success run in Windows PowerShell:
+$env:DEMO_FALSE_SUCCESS='1'
+npx playwright test tests/cross-layer.spec.ts --config=playwright.cross-layer.config.ts
+Remove-Item Env:DEMO_FALSE_SUCCESS
+
+The test expects status 'confirmed'. False-success mode stores status 'pending' while displaying the same confirmation heading, so inspect the assertion result for the saved-status mismatch. If Playwright's Chromium browser has not been installed in your existing project, run: npx playwright install chromium
+
+Verified course plan date: 2026-11-04

@@ -1,0 +1,21 @@
+Software Test Automation: Web, API and CI Testing with Playwright — Lesson 19: Challenge and Review: API and Browser Coverage
+Resource: challenge-commands
+Purpose: Reproducible command sequence for the seeded failure demonstration and healthy comparison.
+
+# Activate the controlled backend inconsistency
+npm run challenge:seed -- declined-order-shows-success
+
+# Run the focused cross-layer test and create an HTML report
+npx playwright test tests/checkout-consistency.spec.ts --project=chromium --workers=1 --reporter=html
+
+# Review the failing run before restoring the application
+npx playwright show-report
+
+# Restore the healthy application scenario
+npm run challenge:seed -- normal
+
+# Rerun the same unchanged test
+npx playwright test tests/checkout-consistency.spec.ts --project=chromium --workers=1 --reporter=html
+
+
+Verified course plan date: 2026-11-04

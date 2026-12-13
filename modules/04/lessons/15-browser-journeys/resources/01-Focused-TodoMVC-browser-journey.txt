@@ -1,0 +1,30 @@
+Software Test Automation: Web, API and CI Testing with Playwright — Lesson 15: Browser Journeys
+Resource: Focused TodoMVC browser journey
+Purpose: Complete example file and command for following the demonstration.
+
+Save as tests/browser-journey.spec.ts in your existing Playwright project:
+
+import { test, expect } from '@playwright/test';
+
+test('completes a task the user just created', async ({ page }) => {
+  const task = 'Review booking';
+  await page.goto('https://demo.playwright.dev/todomvc/');
+
+  const newTodo = page.getByRole('textbox', { name: 'What needs to be done?' });
+  await newTodo.fill(task);
+  await newTodo.press('Enter');
+
+  const item = page.getByRole('listitem').filter({ hasText: task });
+  await expect(item).toBeVisible();
+  await expect(page.getByText('1 item left')).toBeVisible();
+
+  const toggle = item.getByRole('checkbox', { name: 'Toggle Todo' });
+  await toggle.check();
+  await expect(toggle).toBeChecked();
+  await expect(page.getByText('0 items left')).toBeVisible();
+});
+
+From the project root, run:
+npx playwright test tests/browser-journey.spec.ts --headed
+
+Verified course plan date: 2026-11-04

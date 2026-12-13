@@ -1,0 +1,15 @@
+Software Test Automation: Web, API and CI Testing with Playwright — Lesson 29: Viewport Projects
+Resource: viewport-project-commands
+Purpose: Commands to inspect discovery, run both projects, and view the mobile project in a headed browser.
+
+Run from the Playwright project root after saving the three files:
+
+npx playwright test tests/checkout-responsive.spec.ts --list
+npx playwright test tests/checkout-responsive.spec.ts --workers=1
+npx playwright test tests/checkout-responsive.spec.ts --project=mobile-chromium --headed --workers=1
+
+To inspect the desktop layout instead:
+
+npx playwright test tests/checkout-responsive.spec.ts --project=desktop-chromium --headed --workers=1
+
+Verified course plan date: 2026-11-04

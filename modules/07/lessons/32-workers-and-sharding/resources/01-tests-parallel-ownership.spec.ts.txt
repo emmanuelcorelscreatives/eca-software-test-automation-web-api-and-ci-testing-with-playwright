@@ -1,0 +1,40 @@
+Software Test Automation: Web, API and CI Testing with Playwright — Lesson 32: Workers and Sharding
+Resource: tests/parallel-ownership.spec.ts
+Purpose: Runnable, test-scoped record-ownership exercise for comparing one worker, two workers, and shards.
+
+import { test as base, expect } from '@playwright/test';
+import { randomUUID } from 'node:crypto';
+import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+
+type BookingRecord = { id: string; file: string };
+
+const test = base.extend<{ bookingRecord: BookingRecord }>({
+  bookingRecord: async ({}, use, testInfo) => {
+    const id = `booking-${randomUUID()}`;
+    const directory = join(tmpdir(), 'playwright-booking-lab');
+    const file = join(directory, `${id}.json`);
+    await mkdir(directory, { recursive: true });
+
+    try {
+      await writeFile(file, JSON.stringify({ id, owner: testInfo.title }), { flag: 'wx' });
+      await use({ id, file });
+    } finally {
+      await rm(file, { force: true });
+    }
+  },
+});
+
+test.describe.configure({ mode: 'parallel' });
+
+for (const journey of ['guest checkout', 'member checkout', 'gift checkout']) {
+  test(journey, async ({ bookingRecord }, testInfo) => {
+    const saved = JSON.parse(await readFile(bookingRecord.file, 'utf8'));
+    expect(saved).toEqual({ id: bookingRecord.id, owner: journey });
+    console.log(`${journey}: ${bookingRecord.id} worker=${testInfo.workerIndex}`);
+  });
+}
+
+
+Verified course plan date: 2026-11-04

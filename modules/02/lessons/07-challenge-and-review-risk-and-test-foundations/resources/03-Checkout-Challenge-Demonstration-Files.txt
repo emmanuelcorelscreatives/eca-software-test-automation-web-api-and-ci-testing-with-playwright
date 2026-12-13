@@ -1,0 +1,45 @@
+Software Test Automation: Web, API and CI Testing with Playwright — Lesson 7: Challenge and Review: Risk and Test Foundations
+Resource: Checkout Challenge Demonstration Files
+Purpose: Supplies the demonstration test, weak assertion, corrected assertion, and controlled scenario values.
+
+FILE: tests/checkout.spec.ts
+
+import { test, expect } from '@playwright/test';
+
+test('customer completes checkout for one in-stock item', async ({ page }) => {
+  await page.goto('/products/commuter-backpack');
+  await page.getByRole('button', { name: 'Add to cart' }).click();
+  await page.getByRole('link', { name: 'Cart, 1 item' }).click();
+  await page.getByRole('button', { name: 'Checkout' }).click();
+  await page.getByLabel('Email').fill('shopper@example.test');
+  await page.getByLabel('Delivery address').fill('10 Market Street');
+  await page.getByRole('button', { name: 'Place order' }).click();
+
+  await expect(
+    page.getByRole('heading', { name: 'Order confirmed' })
+  ).toBeVisible();
+
+  await expect(
+    page.getByRole('status'),
+    'order should reach confirmed status'
+  ).toHaveText('Status: Confirmed');
+});
+
+WEAK VERSION
+Remove the final status assertion. The remaining heading assertion can pass when the completion page appears even if the order status is wrong.
+
+BASELINE FILE: training/scenario.json
+
+{
+  "checkoutStatus": "confirmed"
+}
+
+CONTROLLED BROKEN FILE: training/scenario.json
+
+{
+  "checkoutStatus": "pending-review"
+}
+
+Restore the baseline value after completing the broken-scenario run.
+
+Verified course plan date: 2026-11-04

@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Local checkout</title></head>
+<body>
+  <h1>Checkout</h1>
+  <button id="pay">Pay now</button>
+  <p id="payment-status" role="status">Ready to pay</p>
+  <script>
+    const button = document.querySelector('#pay');
+    const status = document.querySelector('#payment-status');
+    button.addEventListener('click', async () => {
+      button.disabled = true;
+      button.textContent = 'Processing';
+      status.textContent = 'Processing payment';
+      try {
+        const response = await fetch('/api/payments', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ paymentMethod: 'card' })
+        });
+        const payload = await response.json();
+        if (response.status === 503 && payload.code === 'PAYMENT_UNAVAILABLE') {
+          status.textContent = payload.message + '. Try again.';
+          button.textContent = 'Try again';
+          return;
+        }
+        if (!response.ok) throw new Error('Payment request failed');
+        status.textContent = 'Payment confirmed for order ' + payload.orderId;
+        button.textContent = 'Paid';
+      } catch {
+        status.textContent = 'Unable to process payment. Try again.';
+        button.textContent = 'Try again';
+      } finally {
+        if (button.textContent !== 'Paid') button.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>

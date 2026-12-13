@@ -1,0 +1,92 @@
+Software Test Automation: Web, API and CI Testing with Playwright — Lesson 11: Cleanup
+Resource: booking-fixture.ts
+Purpose: Shows how to capture created identifiers immediately and guarantee cleanup through fixture teardown.
+
+import { randomUUID } from 'node:crypto';
+import { test as base } from '@playwright/test';
+import {
+  CleanupRegistry,
+  TEST_OWNER,
+} from '../support/cleanup-registry';
+
+type OwnedBooking = {
+  bookingId: string;
+  noteId: string;
+  runId: string;
+};
+
+export const test = base.extend<{ ownedBooking: OwnedBooking }>({
+  ownedBooking: async ({ request }, use, testInfo) => {
+    const cleanup = new CleanupRegistry();
+    const owner = TEST_OWNER;
+    const runId =
+      `pw-${testInfo.project.name}-${testInfo.workerIndex}-${randomUUID()}`;
+
+    try {
+      const bookingResponse = await request.post(
+        '/api/test-support/bookings',
+        {
+          data: {
+            owner,
+            runId,
+            travelerName: `Automation ${runId}`,
+          },
+        },
+      );
+
+      if (!bookingResponse.ok()) {
+        throw new Error(
+          `Booking setup failed with status ${bookingResponse.status()}.`,
+        );
+      }
+
+      const booking = (await bookingResponse.json()) as { id: string };
+
+      cleanup.register({
+        kind: 'booking',
+        id: booking.id,
+        owner,
+        runId,
+      });
+
+      const noteResponse = await request.post(
+        `/api/test-support/bookings/${encodeURIComponent(booking.id)}/notes`,
+        {
+          data: {
+            owner,
+            runId,
+            text: 'Created by an automated test',
+          },
+        },
+      );
+
+      if (!noteResponse.ok()) {
+        throw new Error(
+          `Booking-note setup failed with status ${noteResponse.status()}.`,
+        );
+      }
+
+      const note = (await noteResponse.json()) as { id: string };
+
+      cleanup.register({
+        kind: 'booking-note',
+        id: note.id,
+        owner,
+        runId,
+      });
+
+      await use({
+        bookingId: booking.id,
+        noteId: note.id,
+        runId,
+      });
+    } finally {
+      await cleanup.cleanup(request, testInfo);
+    }
+  },
+});
+
+export { expect } from '@playwright/test';
+
+
+Verified course plan date: 2026-11-04

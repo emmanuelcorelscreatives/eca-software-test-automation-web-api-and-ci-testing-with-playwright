@@ -1,0 +1,158 @@
+Software Test Automation: Web, API and CI Testing with Playwright — Lesson 36: Guided Build: Parallelism and Flake Diagnosis
+Resource: Booking collision lab
+Purpose: Complete local application and two supplied flaky tests for reproducing, diagnosing, and repairing shared-data collisions in an existing Playwright project.
+
+Add these files to an existing Node and Playwright Test project. The application uses only Node built-ins. If this project already has a Playwright configuration, merge these lab settings into it rather than maintaining two competing configurations.
+
+FILE: app/server.mjs
+import { createServer } from 'node:http';
+
+const bookings = new Map();
+
+createServer(async (req, res) => {
+  const path = new URL(req.url ?? '/', 'http://127.0.0.1:4173').pathname;
+
+  if (req.method === 'GET' && path === '/') {
+    res.writeHead(200, { 'content-type': 'text/plain' });
+    res.end('ready');
+    return;
+  }
+
+  if (req.method === 'POST' && path === '/api/bookings') {
+    let data;
+    try {
+      let body = '';
+      for await (const chunk of req) body += chunk;
+      data = JSON.parse(body);
+    } catch {
+      res.writeHead(400).end();
+      return;
+    }
+    if (typeof data?.reference !== 'string' ||
+        !/^[a-zA-Z0-9-]+$/.test(data.reference) ||
+        !['Confirmed', 'Pending'].includes(data.status)) {
+      res.writeHead(400).end();
+      return;
+    }
+    if (bookings.has(data.reference)) {
+      res.writeHead(409, { 'content-type': 'application/json' });
+      res.end(JSON.stringify({ error: 'reference already exists' }));
+      return;
+    }
+    bookings.set(data.reference, data.status);
+    res.writeHead(201, { 'content-type': 'application/json' });
+    res.end(JSON.stringify({ reference: data.reference, status: data.status }));
+    return;
+  }
+
+  if (req.method === 'DELETE' && path.startsWith('/api/bookings/')) {
+    const reference = path.slice('/api/bookings/'.length);
+    if (!bookings.delete(reference)) {
+      res.writeHead(404).end();
+      return;
+    }
+    res.writeHead(204).end();
+    return;
+  }
+
+  if (req.method === 'GET' && path.startsWith('/bookings/')) {
+    const reference = path.slice('/bookings/'.length);
+    const status = bookings.get(reference);
+    if (!status) {
+      res.writeHead(404).end();
+      return;
+    }
+    res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' });
+    res.end(`<!doctype html><html><body><h1>${status}</h1><p>${reference}</p></body></html>`);
+    return;
+  }
+
+  res.writeHead(404).end();
+}).listen(4173, '127.0.0.1');
+
+FILE: playwright.config.ts
+import { defineConfig } from '@playwright/test';
+
+export default defineConfig({
+  testDir: './tests/flake-lab',
+  workers: 2,
+  retries: 0,
+  reporter: [['list'], ['html', { open: 'never' }]],
+  use: {
+    baseURL: 'http://127.0.0.1:4173',
+    trace: 'retain-on-failure',
+  },
+  webServer: {
+    command: 'node app/server.mjs',
+    url: 'http://127.0.0.1:4173/',
+    reuseExistingServer: false,
+  },
+});
+
+FILE: tests/flake-lab/booking-confirmed.spec.ts
+import { test, expect } from '@playwright/test';
+
+test('confirmed booking appears', async ({ request, page }) => {
+  const reference = 'booking-demo';
+  let created = false;
+  try {
+    const response = await request.post('/api/bookings', {
+      data: { reference, status: 'Confirmed' },
+    });
+    expect(response.status()).toBe(201);
+    created = true;
+    await page.goto(`/bookings/${reference}`);
+    await expect(page.getByRole('heading', { name: 'Confirmed' })).toBeVisible();
+  } finally {
+    if (created) {
+      const removal = await request.delete(`/api/bookings/${reference}`);
+      expect(removal.status()).toBe(204);
+    }
+  }
+});
+
+FILE: tests/flake-lab/booking-pending.spec.ts
+import { test, expect } from '@playwright/test';
+
+test('pending booking appears', async ({ request, page }) => {
+  const reference = 'booking-demo';
+  let created = false;
+  try {
+    const response = await request.post('/api/bookings', {
+      data: { reference, status: 'Pending' },
+    });
+    expect(response.status()).toBe(201);
+    created = true;
+    await page.goto(`/bookings/${reference}`);
+    await expect(page.getByRole('heading', { name: 'Pending' })).toBeVisible();
+  } finally {
+    if (created) {
+      const removal = await request.delete(`/api/bookings/${reference}`);
+      expect(removal.status()).toBe(204);
+    }
+  }
+});
+
+RUN IN ORDER, RECORDING THE ACTUAL RESULTS:
+npx playwright test tests/flake-lab/booking-confirmed.spec.ts --workers=1 --retries=0
+npx playwright test tests/flake-lab/booking-pending.spec.ts --workers=1 --retries=0
+npx playwright test tests/flake-lab --workers=2 --retries=0
+npx playwright test tests/flake-lab --workers=2 --retries=1
+npx playwright show-report
+
+If the parallel checks do not overlap, repeat the parallel command to capture a conflicting execution. For a captured failure, record the test name, failed operation, expected status, actual status, and trace evidence. A 409 at creation indicates that the reference was already present; do not classify a different failure as this collision without checking its evidence.
+
+REPAIR BOTH SPEC FILES:
+Add this import beneath the Playwright import:
+import { randomUUID } from 'node:crypto';
+Replace this line:
+const reference = 'booking-demo';
+With this line:
+const reference = `booking-${randomUUID()}`;
+
+Do not change the status assertions, heading assertions, created flag, or guarded cleanup. Run the repaired pair with zero retries:
+npx playwright test tests/flake-lab --workers=2 --retries=0
+
+Compare the actual before-and-after results. Preserve any remaining failure for investigation rather than recording an assumed pass.
+
+Verified course plan date: 2026-11-04

@@ -1,0 +1,126 @@
+Software Test Automation: Web, API and CI Testing with Playwright — Lesson 17: Cross-Layer Verification
+Resource: Local booking app and cross-layer test
+Purpose: Provide a runnable local booking example with a browser-created record, a read endpoint backed by a stored file, and the Playwright test taught in the lesson.
+
+Use an existing Node.js Playwright Test project. Save these three files at the project root and in the indicated tests directory. The demo server writes only its own .booking-demo-store.json file. Stop any other service using port 4173 before running.
+
+FILE: playwright.cross-layer.config.ts
+import { defineConfig } from '@playwright/test';
+
+export default defineConfig({
+  testDir: './tests',
+  webServer: {
+    command: 'node demo-server.mjs',
+    url: 'http://127.0.0.1:4173',
+    reuseExistingServer: false,
+  },
+  use: { baseURL: 'http://127.0.0.1:4173' },
+});
+
+FILE: demo-server.mjs
+import { createServer } from 'node:http';
+import { randomUUID } from 'node:crypto';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+
+const file = '.booking-demo-store.json';
+const load = () => existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : {};
+const send = (res, status, data) => {
+  res.writeHead(status, { 'content-type': 'application/json' });
+  res.end(JSON.stringify(data));
+};
+
+const html = `<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Booking demo</title></head>
+<body>
+  <h1>Book a room</h1>
+  <form>
+    <label>Guest name <input name="guestName" required></label>
+    <label>Room <input name="room" required></label>
+    <button type="submit">Confirm booking</button>
+  </form>
+  <section id="confirmation" hidden>
+    <h2>Booking confirmed</h2>
+    <p>Booking ID: <span data-testid="booking-id" id="booking-id"></span></p>
+  </section>
+  <script>
+    document.querySelector('form').addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const values = Object.fromEntries(new FormData(event.currentTarget));
+      const response = await fetch('/bookings', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify(values)
+      });
+      if (!response.ok) return;
+      const booking = await response.json();
+      document.getElementById('booking-id').textContent = booking.id;
+      document.getElementById('confirmation').hidden = false;
+    });
+  </script>
+</body>
+</html>`;
+
+createServer(async (req, res) => {
+  try {
+    if (req.method === 'GET' && req.url === '/') {
+      res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' });
+      res.end(html);
+      return;
+    }
+    if (req.method === 'POST' && req.url === '/bookings') {
+      let body = '';
+      for await (const chunk of req) body += chunk;
+      const { guestName, room } = JSON.parse(body);
+      if (!guestName || !room) return send(res, 400, { error: 'Missing booking details' });
+      const id = randomUUID();
+      const record = {
+        id,
+        guestName,
+        room,
+        status: process.env.DEMO_FALSE_SUCCESS === '1' ? 'pending' : 'confirmed'
+      };
+      const records = load();
+      records[id] = record;
+      writeFileSync(file, JSON.stringify(records, null, 2));
+      send(res, 201, { id });
+      return;
+    }
+    if (req.method === 'GET' && req.url?.startsWith('/api/bookings/')) {
+      const id = decodeURIComponent(req.url.slice('/api/bookings/'.length));
+      const record = load()[id];
+      send(res, record ? 200 : 404, record ?? { error: 'Booking not found' });
+      return;
+    }
+    send(res, 404, { error: 'Not found' });
+  } catch {
+    send(res, 500, { error: 'Server error' });
+  }
+}).listen(4173, '127.0.0.1');
+
+FILE: tests/cross-layer.spec.ts
+import { randomUUID } from 'node:crypto';
+import { test, expect } from '@playwright/test';
+
+test('browser booking matches the saved outcome', async ({ page }) => {
+  const guestName = `Guest-${randomUUID()}`;
+  const room = 'Harbor Room';
+
+  await page.goto('/');
+  await page.getByLabel('Guest name').fill(guestName);
+  await page.getByLabel('Room').fill(room);
+  await page.getByRole('button', { name: 'Confirm booking' }).click();
+  await expect(page.getByRole('heading', { name: 'Booking confirmed' })).toBeVisible();
+
+  const id = (await page.getByTestId('booking-id').innerText()).trim();
+  expect(id).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i);
+
+  const response = await page.request.get(`/api/bookings/${encodeURIComponent(id)}`);
+  expect(response.status()).toBe(200);
+  const saved = await response.json();
+  expect(saved).toMatchObject({ id, guestName, room, status: 'confirmed' });
+});
+
+Add .booking-demo-store.json to your local Git ignore rules if you keep the demo files in a repository. Run the commands in the separate commands resource.
+
+Verified course plan date: 2026-11-04

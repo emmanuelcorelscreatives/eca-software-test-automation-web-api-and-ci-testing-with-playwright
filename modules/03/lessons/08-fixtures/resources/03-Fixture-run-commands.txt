@@ -1,0 +1,9 @@
+Software Test Automation: Web, API and CI Testing with Playwright — Lesson 8: Fixtures
+Resource: Fixture run commands
+Purpose: Run both tests, then run each test independently from the project root.
+
+npx playwright test tests/delivery.spec.ts --workers=1
+npx playwright test tests/delivery.spec.ts --grep "standard is the initial selection" --workers=1
+npx playwright test tests/delivery.spec.ts --grep "express can be selected" --workers=1
+
+Verified course plan date: 2026-11-04

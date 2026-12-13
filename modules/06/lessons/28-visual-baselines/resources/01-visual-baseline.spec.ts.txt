@@ -1,0 +1,25 @@
+Software Test Automation: Web, API and CI Testing with Playwright — Lesson 28: Visual Baselines
+Resource: visual-baseline.spec.ts
+Purpose: Complete example test for the demonstrated completed-task baseline.
+
+import { test, expect } from '@playwright/test';
+
+test('completed task keeps its reviewed appearance', async ({ page }) => {
+  await page.goto('https://demo.playwright.dev/todomvc/');
+
+  await page.getByPlaceholder('What needs to be done?').fill('Review order');
+  await page.getByPlaceholder('What needs to be done?').press('Enter');
+
+  const row = page.locator('.todo-list li').filter({ hasText: 'Review order' });
+  await expect(row).toHaveCount(1);
+  await row.locator('.toggle').check();
+  await expect(row).toHaveClass(/completed/);
+
+  await expect(page.locator('.todoapp')).toHaveScreenshot('completed-item.png', {
+    animations: 'disabled',
+    caret: 'hide',
+    maxDiffPixels: 0
+  });
+});
+
+Verified course plan date: 2026-11-04

@@ -1,0 +1,40 @@
+Software Test Automation: Web, API and CI Testing with Playwright — Lesson 1: Course Introduction and Landing-Page Video
+Resource: Course Readiness Checklist
+Purpose: Helps learners confirm the starting knowledge and environment information needed for the course.
+
+# Course Readiness Checklist
+
+## Programming foundations
+- [ ] I can read basic JavaScript or TypeScript.
+- [ ] I recognize variables, functions, objects, arrays, and imports.
+- [ ] I understand the general purpose of promises, async, and await.
+- [ ] I can open and edit a project in a code editor.
+- [ ] I can run a supplied command in a terminal and read its result.
+
+## Web foundations
+- [ ] I can navigate a web application and complete a form.
+- [ ] I recognize client-side and server-side validation messages.
+- [ ] I understand that the displayed interface and stored business result are different things to verify.
+- [ ] I recognize an HTTP request and response.
+- [ ] I recognize common methods such as GET, POST, PATCH, and DELETE.
+- [ ] I understand the purpose of status codes and headers.
+- [ ] I understand that an API exposes supported operations through structured requests and responses.
+
+## Working environment
+- [ ] I know where the supplied retail application is accessed.
+- [ ] I know how the supplied application data is reset.
+- [ ] I know which application build or environment is under test.
+- [ ] I know which capabilities are live and which are simulations.
+- [ ] I have permission to use the supplied test roles and test data.
+
+## Readiness notes
+Programming topic to review:
+
+Web or HTTP topic to review:
+
+Environment question to resolve:
+
+Access or permission question to resolve:
+
+
+Verified course plan date: 2026-11-04

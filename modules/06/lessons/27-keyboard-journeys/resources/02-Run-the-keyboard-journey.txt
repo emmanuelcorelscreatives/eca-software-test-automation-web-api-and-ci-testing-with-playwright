@@ -1,0 +1,7 @@
+Software Test Automation: Web, API and CI Testing with Playwright — Lesson 27: Keyboard Journeys
+Resource: Run the keyboard journey
+Purpose: Run the example from the root of an existing Playwright project.
+
+npx playwright test tests/keyboard-journey.spec.ts --headed
+
+Verified course plan date: 2026-11-04

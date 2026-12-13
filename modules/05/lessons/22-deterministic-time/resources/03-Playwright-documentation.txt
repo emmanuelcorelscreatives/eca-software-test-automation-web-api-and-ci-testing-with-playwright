@@ -1,0 +1,7 @@
+Software Test Automation: Web, API and CI Testing with Playwright — Lesson 22: Deterministic Time
+Resource: Playwright documentation
+Purpose: Reference for the browser clock and browser-context time-zone controls used in the lesson.
+
+Playwright’s clock documentation describes setFixedTime as fixing Date.now and new Date while leaving timers running. Its clock API documentation describes the browser-context scope of clock control. ([playwright.dev](https://playwright.dev/docs/clock?utm_source=openai)) Playwright’s emulation documentation describes browser time-zone configuration and distinguishes it from the test runner’s time zone. ([playwright.dev](https://playwright.dev/docs/emulation?utm_source=openai))
+
+Verified course plan date: 2026-11-04

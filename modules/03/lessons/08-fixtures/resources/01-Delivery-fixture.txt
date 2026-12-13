@@ -1,0 +1,31 @@
+Software Test Automation: Web, API and CI Testing with Playwright — Lesson 8: Fixtures
+Resource: Delivery fixture
+Purpose: Complete reusable fixture file for the demonstration.
+
+Save as tests/fixtures/delivery.ts
+
+import { test as base, type Page } from '@playwright/test';
+
+type DeliveryFixtures = {
+  deliveryPage: Page;
+};
+
+export const test = base.extend<DeliveryFixtures>({
+  deliveryPage: async ({ page }, use) => {
+    await page.setContent(`
+      <main>
+        <h1>Delivery options</h1>
+        <fieldset>
+          <legend>Choose delivery</legend>
+          <label><input type="radio" name="delivery" value="standard" checked>Standard</label>
+          <label><input type="radio" name="delivery" value="express">Express</label>
+        </fieldset>
+      </main>
+    `);
+    await use(page);
+  },
+});
+
+export { expect } from '@playwright/test';
+
+Verified course plan date: 2026-11-04

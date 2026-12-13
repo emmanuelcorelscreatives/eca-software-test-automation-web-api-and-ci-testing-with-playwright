@@ -1,0 +1,34 @@
+Software Test Automation: Web, API and CI Testing with Playwright — Lesson 45: Coverage Review
+Resource: sample-risk-and-evidence.txt
+Purpose: Provides the worked example’s risk map and descriptions of its checks and execution scope. Playwright’s documentation distinguishes fixtures, projects, API checks, visual comparisons, and CI runs. ([playwright.dev](https://playwright.dev/docs/test-fixtures?utm_source=openai))
+
+SAMPLE BOOKING PROJECT — REVIEW INPUT
+This is a worked-example inventory of intended checks and run scope, not a test execution report.
+
+ORIGINAL RISK MAP
+R1 High: A confirmed reservation has the correct total and persists once.
+R2 High: An attendee cannot read or modify another attendee’s booking.
+R3 High: Repeated submission cannot create a second reservation or charge.
+R4 High: A failed payment leaves checkout recoverable without a completed reservation.
+R5 Medium: The critical booking journey works on a narrow screen.
+R6 Low: A decorative confirmation illustration remains visually consistent.
+
+BROWSER AND API CHECK INVENTORY
+tests/booking.spec.ts — Desktop browser: submits one booking, checks confirmation text and displayed total, then looks up the saved reservation through the supported API and checks the expected total.
+tests/authorization.spec.ts — Desktop browser: for another attendee, checks that the edit control is absent. No direct update request is asserted.
+tests/booking-api.spec.ts — API: checks successful creation response structure and lookup. No repeated submission is asserted.
+
+SUPPORTING CHECKS AND DATA
+tests/payment.spec.ts — Stubs one payment request with a failure response; checks that a retry prompt appears. Does not contact the payment sandbox or assert the final reservation state.
+tests/keyboard.spec.ts — Uses keyboard input through the desktop booking form.
+tests/accessibility.spec.ts — Runs an automated accessibility check on the booking form.
+tests/visual.spec.ts — Compares a desktop checkout screenshot. Does not capture the confirmation illustration.
+tests/fixtures.ts — Creates uniquely named owned records, supplies role-specific authentication state, and cleans up owned records.
+Parallel-run check — Uses uniquely named test records to avoid collisions between tests. Does not repeat one booking submission within the application.
+
+EXECUTION SCOPE
+playwright.config.ts — Defines desktop-chromium and mobile-chromium projects.
+Documented pipeline command: npx playwright test --project=desktop-chromium
+No mobile-project pipeline run is included in this inventory. Inspect an actual run report separately before claiming that a check passed or failed.
+
+Verified course plan date: 2026-11-04

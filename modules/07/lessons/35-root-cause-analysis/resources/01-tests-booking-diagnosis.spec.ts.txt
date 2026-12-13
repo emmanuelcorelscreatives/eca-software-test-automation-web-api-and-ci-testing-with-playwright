@@ -1,0 +1,29 @@
+Software Test Automation: Web, API and CI Testing with Playwright — Lesson 35: Root-Cause Analysis
+Resource: tests/booking-diagnosis.spec.ts
+Purpose: Runnable supplied failure for the root-cause demonstration; place in the tests directory of the existing Playwright project.
+
+import { test, expect } from '@playwright/test';
+
+// Acceptance rule: With a seat available, selecting Reserve must
+// immediately show Confirmed.
+test('available seat confirms reservation', async ({ page }) => {
+  await page.setContent(`
+    <main>
+      <h1>Reserve a seat</h1>
+      <p>Available seats: 3</p>
+      <button type="button" id="reserve">Reserve</button>
+      <p role="status">Not booked</p>
+    </main>
+    <script>
+      document.querySelector('#reserve').addEventListener('click', () => {
+        document.querySelector('[role="status"]').textContent = 'Pending';
+      });
+    </script>
+  `);
+
+  await expect(page.getByRole('button', { name: 'Reserve' })).toBeEnabled();
+  await page.getByRole('button', { name: 'Reserve' }).click();
+  await expect(page.getByRole('status')).toHaveText('Confirmed');
+});
+
+Verified course plan date: 2026-11-04

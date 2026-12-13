@@ -1,0 +1,149 @@
+Software Test Automation: Web, API and CI Testing with Playwright — Lesson 42: Guided Build: CI and Reporting
+Resource: Isolated checkout CI example
+Purpose: Complete example files for the demonstrated local application, browser checks, Playwright configuration, and GitHub Actions workflow.
+
+Create these files in a private repository. Run `npm install --package-lock-only` with Node 24, commit the generated `package-lock.json`, and then use `npm ci`. Keep generated reports out of Git.
+
+--- package.json ---
+{
+  "name": "checkout-ci-demo",
+  "private": true,
+  "scripts": {
+    "start": "node server.cjs",
+    "test": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.64.1"
+  }
+}
+
+--- server.cjs ---
+const http = require('node:http');
+
+const page = `<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Checkout</title></head>
+<body>
+  <h1>Checkout</h1>
+  <button id="place-order" type="button">Place order</button>
+  <h2 id="result" aria-live="polite"></h2>
+  <script>
+    document.getElementById('place-order').addEventListener('click', async () => {
+      const response = await fetch('/api/checkout', { method: 'POST' });
+      const result = await response.json();
+      document.getElementById('result').textContent =
+        result.status === 'confirmed' ? 'Order confirmed' : 'Order pending';
+    });
+  </script>
+</body>
+</html>`;
+
+http.createServer((request, response) => {
+  if (request.url === '/' && request.method === 'GET') {
+    response.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
+    response.end(page);
+    return;
+  }
+  if (request.url === '/api/checkout' && request.method === 'POST') {
+    const status = process.env.DEMO_CHECKOUT_PENDING === '1'
+      ? 'pending' : 'confirmed';
+    response.writeHead(200, { 'Content-Type': 'application/json' });
+    response.end(JSON.stringify({ status }));
+    return;
+  }
+  response.writeHead(404);
+  response.end();
+}).listen(4173, '127.0.0.1');
+
+--- playwright.config.ts ---
+import { defineConfig } from '@playwright/test';
+
+export default defineConfig({
+  testDir: './tests',
+  reporter: [
+    ['list'],
+    ['html', { open: 'never', outputFolder: 'playwright-report' }],
+  ],
+  retries: 0,
+  workers: process.env.CI ? 1 : undefined,
+  globalTimeout: 12 * 60 * 1000,
+  use: {
+    baseURL: 'http://127.0.0.1:4173',
+    trace: 'retain-on-failure',
+  },
+  webServer: {
+    command: 'npm run start',
+    url: 'http://127.0.0.1:4173',
+    reuseExistingServer: false,
+    timeout: 30_000,
+  },
+  projects: [{ name: 'chromium', use: { browserName: 'chromium' } }],
+});
+
+--- tests/checkout.spec.ts ---
+import { test, expect } from '@playwright/test';
+
+test('checkout page loads', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.getByRole('heading', { name: 'Checkout' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Place order' })).toBeVisible();
+});
+
+test('checkout confirms an order', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Place order' }).click();
+  await expect(page.getByRole('heading', { name: 'Order confirmed' }))
+    .toBeVisible();
+});
+
+--- .github/workflows/playwright.yml ---
+name: Playwright checkout
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      demo_failure:
+        description: Simulate pending checkout
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      DEMO_CHECKOUT_PENDING: ${{ github.event_name == 'workflow_dispatch' && inputs.demo_failure && '1' || '0' }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+      - name: Install dependencies
+        run: npm ci
+      - name: Install browser
+        run: npx playwright install --with-deps chromium
+      - name: Run Playwright tests
+        run: npx playwright test
+      - name: Upload Playwright report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: playwright-report/
+          if-no-files-found: warn
+          retention-days: 7
+
+--- .gitignore ---
+node_modules/
+playwright-report/
+test-results/
+
+Adapt the server command, browser installation, and suite configuration together when integrating an existing project. The example's pending-response switch belongs only to this isolated application.
+
+Verified course plan date: 2026-11-04

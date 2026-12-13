@@ -1,0 +1,20 @@
+Software Test Automation: Web, API and CI Testing with Playwright — Lesson 31: Challenge and Review: Accessibility and Visual Checks
+Resource: Regression evidence record
+Purpose: Guide approximately 60 minutes of independent practice and preserve a reviewable expected-versus-observed record.
+
+Critical page and interaction: __________
+Approved baseline and test environment: __________
+Reversible change and exact file, input, or configuration: __________
+Behavior I expected the change to break: __________
+Check I predicted would fail: __________
+Observed test result and failing step: __________
+Evidence retained, including report, image difference, or trace location: __________
+Did an unrelated check fail or the predicted check stay green? __________
+Check corrected, or unstable input controlled, and reason: __________
+Result after repeating the defect run: __________
+Result after restoring intended behavior: __________
+Remaining limitation of this evidence: __________
+
+Review the approved reference before making the change. Run without updating snapshots after introducing the defect. Inspect the failure rather than relying on its color. Save failure evidence before another run replaces the report. Restore intended behavior, keep the corrected check, and record the final rerun.
+
+Verified course plan date: 2026-11-04

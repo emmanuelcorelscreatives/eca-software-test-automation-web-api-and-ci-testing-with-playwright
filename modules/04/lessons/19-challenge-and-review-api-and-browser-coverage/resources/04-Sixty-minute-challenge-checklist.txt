@@ -1,0 +1,45 @@
+Software Test Automation: Web, API and CI Testing with Playwright — Lesson 19: Challenge and Review: API and Browser Coverage
+Resource: Sixty-minute challenge checklist
+Purpose: Time-boxed independent practice plan and completion criteria.
+
+0–10 MINUTES: DEFINE THE RISK
+[ ] Select a critical browser success assertion.
+[ ] Write the business outcome that the success message implies.
+[ ] Identify the supported read boundary and correlation identifier.
+
+10–20 MINUTES: PROVE THE COVERAGE GAP
+[ ] Activate the supplied backend inconsistency.
+[ ] Record the exact scenario or configuration.
+[ ] Run the original test.
+[ ] Explain why its result does not establish the stored outcome.
+
+20–40 MINUTES: CORRECT THE TEST
+[ ] Preserve the user-visible success assertion.
+[ ] Capture the record identifier created by this run.
+[ ] Request that exact record through the supported API.
+[ ] Check that the response succeeds before parsing it.
+[ ] Compare the stable business fields with the acceptance condition.
+[ ] Attach the expected and observed records before the hard assertion.
+
+40–50 MINUTES: REVIEW THE FAILURE
+[ ] Run the strengthened test against the inconsistency.
+[ ] Confirm that the browser reached its success state.
+[ ] Confirm that the API record uses the same identifier.
+[ ] Confirm that the business-value mismatch causes the failure.
+[ ] Preserve the assertion difference and JSON attachment.
+
+50–60 MINUTES: RUN THE HEALTHY COMPARISON
+[ ] Restore the normal scenario.
+[ ] Rerun the unchanged strengthened test.
+[ ] Investigate unexpected differences rather than weakening expectations.
+[ ] Complete the impact, correction, and limitation notes.
+
+COMPLETION CRITERIA
+[ ] The seeded inconsistency is reproducible.
+[ ] Interface and service evidence refer to the same record.
+[ ] The incorrect backend outcome fails the test.
+[ ] The healthy outcome passes the same assertion.
+[ ] Evidence includes the test, input or configuration, commands, expected-versus-observed record, and reason for the correction.
+
+
+Verified course plan date: 2026-11-04

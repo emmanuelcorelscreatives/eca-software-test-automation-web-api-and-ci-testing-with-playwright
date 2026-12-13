@@ -1,0 +1,81 @@
+Software Test Automation: Web, API and CI Testing with Playwright — Lesson 39: Secrets and Environments
+Resource: Staging environment workflow example
+Purpose: A copyable separation between credential-free pull-request checks and a staging job restricted to a trusted branch.
+
+Adapt the test paths and the pinned install steps from your existing pipeline. Configure the staging environment and protect main before using this workflow. The public test selection must not require a credential.
+
+File: .github/workflows/playwright.yml
+
+name: Playwright checks
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  public-check:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps
+      - run: npx playwright test tests/public.spec.ts
+
+  trusted-staging:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: staging
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps
+      - name: Run staging checkout
+        env:
+          APP_BASE_URL: ${{ vars.APP_BASE_URL }}
+          TEST_USERNAME: ${{ secrets.TEST_USERNAME }}
+          TEST_PASSWORD: ${{ secrets.TEST_PASSWORD }}
+        run: |
+          set -e
+          node -e 'for (const key of ["APP_BASE_URL", "TEST_USERNAME", "TEST_PASSWORD"]) { if (!process.env[key]) { console.error("Missing required environment value: " + key); process.exitCode = 1; } }'
+          npx playwright test tests/checkout.spec.ts --config=playwright.staging.config.ts
+
+File: playwright.staging.config.ts
+
+import { defineConfig } from '@playwright/test';
+import base from './playwright.config';
+
+const noRecordings = {
+  trace: 'off' as const,
+  screenshot: 'off' as const,
+  video: 'off' as const,
+};
+
+export default defineConfig({
+  ...base,
+  reporter: 'dot',
+  use: { ...base.use, ...noRecordings },
+  projects: base.projects?.map(project => ({
+    ...project,
+    use: { ...project.use, ...noRecordings },
+  })),
+});
+
+In GitHub repository Settings > Environments > staging, restrict deployment branches to main. Add environment variable APP_BASE_URL and environment secrets TEST_USERNAME and TEST_PASSWORD. Use a dedicated, least-privilege staging account. Replace the example test file paths with your existing public and authenticated tests; retain your earlier pipeline's pinned toolchain. Audit test fixtures, reporters, and attachments before sharing output.
+
+Verified course plan date: 2026-11-04

@@ -1,0 +1,19 @@
+Software Test Automation: Web, API and CI Testing with Playwright — Lesson 25: Challenge and Review: Mocks and Failure Simulation
+Resource: Stage 4 challenge evidence record
+Purpose: Capture the failure-simulation deliverable and the reason for any correction during approximately 60 minutes of independent practice.
+
+Scenario and affected user action:
+Dependency and exact request or approved source of representative response:
+Input, fixture, configuration, and application build used:
+Expected unavailable behavior and expected recovery behavior:
+Observed behavior with the original mock; test name and actual result:
+Representative unmocked response: relevant status, fields, types, and business meaning:
+Mock response: relevant status, fields, types, and business meaning:
+Meaningful mismatch and user risk:
+Fixture or test correction, with reason:
+Application correction, if needed, with reason:
+Observed behavior after corrections; actual results for both contract comparison and recovery check:
+Unresolved limitation, including any response variants not sampled:
+Files or run artifacts another reviewer needs to repeat this check:
+
+Verified course plan date: 2026-11-04

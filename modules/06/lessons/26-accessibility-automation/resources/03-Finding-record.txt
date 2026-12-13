@@ -1,0 +1,26 @@
+Software Test Automation: Web, API and CI Testing with Playwright — Lesson 26: Accessibility Automation
+Resource: Finding record
+Purpose: A compact record for scoping and classifying an actual scan result. Axe documents violation impact, node targets, and failure summaries; incomplete results require separate review. ([github.com](https://github.com/dequelabs/axe-core/blob/develop/doc/API.md?utm_source=openai))
+
+Journey or route:
+Rendered page state:
+Scan region or selector:
+Run or report location:
+
+For each detected violation:
+Rule ID and description:
+Affected node target:
+What the rule found:
+Likely effect on this interaction:
+Reproduction steps:
+Proposed application fix and owner:
+
+For each incomplete result:
+Rule and target:
+Human review needed:
+
+Outside this scan’s scope:
+
+After a fix, rerun the same state and scope. Record what the new scan actually reports. Automated results cover only the checks and page state examined; retain human evaluation for concerns the scan cannot settle.
+
+Verified course plan date: 2026-11-04

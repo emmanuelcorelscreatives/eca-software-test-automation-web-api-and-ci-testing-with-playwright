@@ -1,0 +1,50 @@
+Software Test Automation: Web, API and CI Testing with Playwright — Lesson 37: Challenge and Review: Parallelism and Flake Diagnosis
+Resource: Parallelism challenge run record
+Purpose: Record the Stage 6 repaired test, the three challenge configurations, actual outcomes, and a reviewable stability conclusion.
+
+Repaired test file and title: ____________________
+Acceptance condition checked by the test: ____________________
+Application build or revision: ____________________
+Repaired test revision: ____________________
+Playwright project: ____________________
+Supported test-data source and cleanup owner: ____________________
+
+Acceptance rule set before execution: 10 isolated executions with 1 worker; two separate runs of 10 executions with 4 workers and fully parallel execution. Every selected execution must check the booking condition and pass on its first attempt. Retries: 0.
+
+Selection check: npx playwright test tests/booking.spec.ts --project=chromium --grep "reserves an available slot" --list
+Actually selected file, title, and project: ____________________
+
+Bash preparation, in the same shell session: mkdir -p evidence
+set -o pipefail
+
+Run 1 — isolation
+Command: npx playwright test tests/booking.spec.ts --project=chromium --grep "reserves an available slot" --workers=1 --repeat-each=10 --retries=0 --reporter=list 2>&1 | tee evidence/isolation.txt
+Expected: 10 selected executions; booking condition checked each time; 10 first-attempt passes; no skips.
+Observed execution count: ______  Pass: ______  Fail: ______  Skip: ______
+Exit status and relevant observation: ____________________
+Saved output: evidence/isolation.txt
+
+Run 2 — parallel challenge
+Command: npx playwright test tests/booking.spec.ts --project=chromium --grep "reserves an available slot" --workers=4 --fully-parallel --repeat-each=10 --retries=0 --reporter=list 2>&1 | tee evidence/parallel-1.txt
+Expected: 10 selected executions; booking condition checked each time; 10 first-attempt passes; no skips.
+Observed execution count: ______  Pass: ______  Fail: ______  Skip: ______
+Exit status and relevant observation: ____________________
+Saved output: evidence/parallel-1.txt
+
+Run 3 — separate parallel challenge
+Command: npx playwright test tests/booking.spec.ts --project=chromium --grep "reserves an available slot" --workers=4 --fully-parallel --repeat-each=10 --retries=0 --reporter=list 2>&1 | tee evidence/parallel-2.txt
+Expected: 10 selected executions; booking condition checked each time; 10 first-attempt passes; no skips.
+Observed execution count: ______  Pass: ______  Fail: ______  Skip: ______
+Exit status and relevant observation: ____________________
+Saved output: evidence/parallel-2.txt
+
+Mismatch, if any — execution and assertion or setup step: ____________________
+Evidence connecting the mismatch to application behavior, test behavior, or run conditions: ____________________
+Correction and reason, if made: ____________________
+Exact configuration and observed results of the rerun: ____________________
+Unresolved limitation, if any: ____________________
+Conclusion limited to the conditions actually run: ____________________
+
+Independent practice, approximately 60 minutes: confirm selection and assertion; complete the isolated and two parallel runs; compare actual results with the acceptance rule; investigate a mismatch and rerun after any justified correction. Retain the repaired Stage 6 test and explanation, this record, and the saved outputs. Replace the example file, test title, and project in every command with the names in your repository before running.
+
+Verified course plan date: 2026-11-04

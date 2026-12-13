@@ -1,0 +1,56 @@
+Software Test Automation: Web, API and CI Testing with Playwright — Lesson 1: Course Introduction and Landing-Page Video
+Resource: Eight-Stage Course Map
+Purpose: Provides a concise map of the course stages, milestones, and evidence produced by each stage.
+
+# Eight-Stage Course Map
+
+## Final Project
+- Playwright project
+- Quality report
+- Seeded-defect review
+- Coverage review
+- Maintenance plan
+- Release recommendation
+
+## Stage 1 — Risk and Test Foundations
+Focus: test scope, stable locators, observable assertions, and readiness conditions.
+Milestone: one automated critical checkout or booking journey.
+Review evidence: the journey repeats and fails at its intended broken behavior.
+
+## Stage 2 — Fixtures and Data Lifecycle
+Focus: fixtures, authentication state, unique record creation, and safe cleanup.
+Milestone: isolated tests for multiple authorized roles.
+Review evidence: tests pass independently and in a changed execution order.
+
+## Stage 3 — API and Browser Coverage
+Focus: API checks, browser journeys, negative cases, and cross-layer verification.
+Milestone: API coverage and persisted-result verification for the critical journey.
+Review evidence: the suite detects an incorrect backend result hidden by an apparent interface success.
+
+## Stage 4 — Mocks and Failure Simulation
+Focus: targeted interception, deterministic failures, controlled time, and contract drift.
+Milestone: a repeatable unavailable-payment or unavailable-inventory scenario.
+Review evidence: recovery behavior is asserted and an outdated mock cannot conceal a meaningful mismatch.
+
+## Stage 5 — Accessibility and Visual Checks
+Focus: targeted accessibility automation, keyboard operation, visual baselines, and meaningful viewports.
+Milestone: a keyboard journey and stable visual check for one critical page.
+Review evidence: an intentional accessibility or layout regression produces clear evidence.
+
+## Stage 6 — Parallelism and Flake Diagnosis
+Focus: workers, sharding, retries, traces, artifacts, and root-cause classification.
+Milestone: removal of the underlying cause of a supplied flaky test.
+Review evidence: the repaired test remains stable in repeated isolated and parallel runs.
+
+## Stage 7 — CI and Reporting
+Focus: controlled pipeline execution, protected values, reports, artifacts, and release gates.
+Milestone: a reviewable report for a failing pipeline run.
+Review evidence: the report identifies the journey, business impact, and next diagnostic step.
+
+## Stage 8 — Capstone Quality Review
+Focus: seeded defects, coverage gaps, maintenance, handover, and release recommendation.
+Milestone: an internally consistent suite and concise quality report.
+Review evidence: confirmed defects, flaky checks, environmental issues, and coverage gaps are distinguished correctly.
+
+
+Verified course plan date: 2026-11-04

@@ -1,0 +1,174 @@
+Software Test Automation: Web, API and CI Testing with Playwright — Lesson 25: Challenge and Review: Mocks and Failure Simulation
+Resource: Inventory mock-review exercise
+Purpose: A self-contained challenge for an existing Playwright project. Create the files at the listed paths; run the starter tests before applying the two corrections.
+
+Create these files in the root of an existing project with @playwright/test and its Chromium browser installed.
+
+FILE: playwright.mock-review.config.ts
+```ts
+import { defineConfig } from '@playwright/test';
+
+export default defineConfig({
+  testDir: './mock-review',
+  testMatch: '**/*.spec.ts',
+  reporter: 'list',
+  projects: [{ name: 'chromium', use: { browserName: 'chromium' } }],
+  use: { baseURL: 'http://127.0.0.1:4179' },
+  webServer: {
+    command: 'node mock-review/server.cjs',
+    url: 'http://127.0.0.1:4179/',
+    reuseExistingServer: false
+  }
+});
+```
+
+FILE: mock-review/server.cjs
+```js
+const http = require('node:http');
+const fs = require('node:fs');
+const path = require('node:path');
+
+const html = fs.readFileSync(path.join(__dirname, 'index.html'));
+http.createServer((req, res) => {
+  const url = new URL(req.url, 'http://127.0.0.1:4179');
+  if (req.method === 'GET' && url.pathname === '/') {
+    res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' });
+    res.end(html);
+    return;
+  }
+  if (req.method === 'GET' && url.pathname === '/api/inventory') {
+    const attempt = url.searchParams.get('attempt');
+    if (attempt !== '1' && attempt !== '2') {
+      res.writeHead(400, { 'content-type': 'application/json' });
+      res.end(JSON.stringify({ error: 'unsupported_attempt' }));
+      return;
+    }
+    const body = attempt === '1'
+      ? { availability: 'unavailable', reason: 'sold_out' }
+      : { availability: 'available', reason: null };
+    res.writeHead(200, { 'content-type': 'application/json' });
+    res.end(JSON.stringify(body));
+    return;
+  }
+  res.writeHead(404);
+  res.end();
+}).listen(4179, '127.0.0.1');
+```
+
+FILE: mock-review/index.html (STARTER: intentionally understands only the old mock)
+```html
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Inventory check</title></head>
+<body>
+  <button id="check" type="button">Check availability</button>
+  <p id="status" role="status">Not checked</p>
+  <button id="retry" type="button" hidden>Try again</button>
+  <script>
+    const status = document.querySelector('#status');
+    const retry = document.querySelector('#retry');
+    async function check(attempt) {
+      status.textContent = 'Checking availability…';
+      retry.hidden = true;
+      try {
+        const response = await fetch('/api/inventory?attempt=' + attempt);
+        if (!response.ok) throw new Error('Inventory request failed');
+        const data = await response.json();
+        if (data.available === false) {
+          status.textContent = 'This item is unavailable.';
+          retry.hidden = false;
+        } else {
+          status.textContent = 'Ready to reserve';
+        }
+      } catch {
+        status.textContent = 'Availability could not be checked.';
+        retry.hidden = false;
+      }
+    }
+    document.querySelector('#check').addEventListener('click', () => check(1));
+    retry.addEventListener('click', () => check(2));
+  </script>
+</body>
+</html>
+```
+
+FILE: mock-review/inventory-mock.json (STARTER: intentionally outdated)
+```json
+{
+  "unavailable": { "available": false },
+  "available": { "available": true }
+}
+```
+
+FILE: mock-review/mock-review.spec.ts
+```ts
+import { test, expect } from '@playwright/test';
+import mock from './inventory-mock.json';
+
+test('mock matches unmocked inventory responses', async ({ request }) => {
+  for (const [attempt, fixture] of [
+    [1, mock.unavailable],
+    [2, mock.available]
+  ] as const) {
+    const response = await request.get(`/api/inventory?attempt=${attempt}`);
+    expect(response.status()).toBe(200);
+    const actual = await response.json();
+    expect(fixture).toEqual(actual);
+  }
+});
+
+test('unavailable item offers recovery and retry succeeds', async ({ page }) => {
+  await page.route(url => url.pathname === '/api/inventory', async route => {
+    const attempt = new URL(route.request().url()).searchParams.get('attempt');
+    if (attempt !== '1' && attempt !== '2') {
+      throw new Error(`Unexpected inventory attempt: ${attempt}`);
+    }
+    await route.fulfill({
+      status: 200,
+      json: attempt === '1' ? mock.unavailable : mock.available
+    });
+  });
+
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Check availability' }).click();
+  const status = page.getByRole('status');
+  const retry = page.getByRole('button', { name: 'Try again' });
+  await expect(status).toHaveText('This item is unavailable.');
+  await expect(retry).toBeVisible();
+  await expect(status).not.toHaveText('Ready to reserve');
+
+  await retry.click();
+  await expect(status).toHaveText('Ready to reserve');
+  await expect(retry).toBeHidden();
+});
+```
+
+RUN from the project root:
+```sh
+npx playwright test --config=playwright.mock-review.config.ts
+```
+
+CORRECTION 1 — After reviewing the initial results, replace mock-review/inventory-mock.json with:
+```json
+{
+  "unavailable": { "availability": "unavailable", "reason": "sold_out" },
+  "available": { "availability": "available", "reason": null }
+}
+```
+Run the same command again. Keep the recovery assertions intact.
+
+CORRECTION 2 — In mock-review/index.html, replace the `if (data.available === false) { ... } else { ... }` decision, inside the existing try block, with:
+```js
+if (data.availability === 'unavailable') {
+  status.textContent = 'This item is unavailable.';
+  retry.hidden = false;
+} else if (data.availability === 'available') {
+  status.textContent = 'Ready to reserve';
+} else {
+  status.textContent = 'Availability could not be checked.';
+  retry.hidden = false;
+}
+```
+Run the same command once more. Review both named tests and retain your actual results.
+
+Verified course plan date: 2026-11-04

@@ -1,0 +1,72 @@
+Software Test Automation: Web, API and CI Testing with Playwright — Lesson 46: Maintenance Plan
+Resource: Example checkout-suite maintenance and handover plan
+Purpose: A complete example document to adapt and verify against the learner’s own project before handover.
+
+# Checkout suite maintenance and handover
+
+This is an example plan. Replace project-specific fields with verified values before handover. Store this document at the project root as MAINTENANCE.md.
+
+## Ownership
+- Suite maintainer: [name and contact]; backup: [name and contact]. Reviews test failures, fixtures, locators, dependency changes, and open issues.
+- Application owner: [name and contact]; backup: [name and contact]. Confirms checkout behavior, accessibility labels, intentional design changes, and ownership of the supporting test-data endpoint.
+- Pipeline owner: [name and contact]; backup: [name and contact]. Maintains the controlled test environment and protected access to reports and artifacts.
+- Failure intake: the first responder records the build, affected test, report or trace location, and time of failure; then routes the issue to the responsible owner. Do not put secrets or customer data in this file.
+
+## Routine review
+- After each pipeline run: inspect failed, retried, and skipped checks. Open the available report or trace before classifying a failure. Assign follow-up work rather than treating a passing retry as resolution.
+- Weekly: review unresolved issues and the coverage gaps linked to them; update owner, next action, and review date.
+- On relevant application changes: inspect fixtures, checkout locator contracts, and screenshot baselines.
+- On dependency changes: follow the dedicated update procedure below.
+- Review log entry: date [ ]; reviewer [ ]; changed behavior or dependency [ ]; evidence examined [ ]; follow-up issue [ ].
+
+## Fixtures and test data
+- Example setup owner: tests/fixtures.ts. Confirm the real project path before adopting it.
+- When the data model or test roles change, review creation, role selection, and cleanup as one lifecycle. Each test should own identifiable records, and cleanup should affect only those records.
+- Recheck independent and changed-order runs. Do not use a shared permanent record to conceal setup failures.
+- Test-data endpoint owner: [name or team]. Approved account-access procedure: [protected internal location; no credentials here].
+
+## Locator contracts
+- Example journey file: tests/checkout.spec.ts. Confirm the real project path before adopting it.
+- For checkout submission and confirmation, compare an intentional label change with the application change. Update the user-facing locator and assertion together.
+- For dedicated test identifiers, agree on the identifier with the application owner. Investigate missing names or behavior before changing to positional locators.
+- Record the reason for each contract change in the review.
+
+## Visual baselines
+- Review the changed screenshot against the expected design, affected viewport, and browser project.
+- Generate baselines in the established rendering environment. Investigate unexpected differences in fonts, browser versions, or host conditions.
+- Obtain application-owner approval for an intentional design change. Review the image difference before committing the updated baseline.
+- Retain a failing comparison when it reveals a defect; do not approve it by replacing the baseline.
+
+## Dependency updates
+- Make updates in a dedicated change. Record old version [ ], new version [ ], reviewer [ ], and relevant release notes reviewed [ ].
+- Deliberately update package-lock.json, install the browser binaries required by the selected Playwright version, and run the critical suite before merging.
+- Review failures and any screenshot differences separately. Installation success alone is not approval.
+- To reproduce the committed dependency tree when package-lock.json matches package.json, run npm ci.
+
+## Known-good recovery
+- Last reviewed commit: [verified commit]. Controlled application build: [verified build]. Required environment and access procedure: [verified internal location]. Protected report and artifact location: [verified internal location].
+- Preserve the failing run’s report and trace before changing anything. Compare its application build, test commit, and dependencies with the recorded known-good versions.
+- From the checked-out reviewed commit, run npm ci, then npx playwright install. Start or select the recorded controlled application build using the project’s documented procedure. Run npx playwright test.
+- If a report exists, open it with npx playwright show-report. Compare the error and trace with the original failure; do not claim a match without inspecting both.
+- If the known-good run passes but the changed run fails, investigate intervening application, test, data, and dependency changes.
+- If the known-good run also fails, check the controlled build, account permissions, and service health before changing assertions.
+- Restore an approved test configuration or application build only through the team’s normal change process. Record the version restored and preserve the original evidence. Do not reset shared data or replace all baselines as a recovery shortcut.
+
+## Decisions to revisit
+- Illustrative proposal: share one checkout record across parallel tests. Reason to reject: tests could interfere and record ownership would be unclear. Reconsider only with measured evidence for an isolated alternative and unambiguous record ownership. Actual decision, owner, and date: [confirm].
+- Illustrative proposal: increase screenshot tolerance. Reason to reject if applicable: it could conceal a meaningful checkout change. Reconsider only after reviewed image differences and an agreed acceptance rule. Actual decision, owner, and date: [confirm].
+- For every real rejected proposal, record the proposal, decision owner, date, reason, and evidence that would justify revision.
+
+## Open issues and next improvement
+- Question: Is checkout recovery after a payment timeout covered by a maintained check? Owner: suite maintainer with application owner. Impact to assess: customer-facing recovery path. Next action: inspect coverage and link the relevant test or open a scoped issue. Review date: [set]. Status: unconfirmed.
+- Question: How long are protected failure artifacts available? Owner: pipeline owner. Impact to assess: whether a later reviewer can inspect a failure. Next action: confirm retention and access procedure. Review date: [set]. Status: unconfirmed.
+- Next improvement: link each important coverage gap to an owned issue and revisit the list weekly.
+
+## Handover check
+- [ ] Replace role placeholders with named owners and backups.
+- [ ] Verify the actual fixture and journey paths.
+- [ ] Fill in the reviewed commit, controlled build, environment procedure, and protected artifact location.
+- [ ] Check that open issues have owners and review dates.
+- [ ] Ask a second qualified reviewer to reproduce the recovery procedure without private instructions; revise every step that requires a guess.
+
+Verified course plan date: 2026-11-04

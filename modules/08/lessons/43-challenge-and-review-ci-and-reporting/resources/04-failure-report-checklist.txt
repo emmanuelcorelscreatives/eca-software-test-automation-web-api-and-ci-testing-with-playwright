@@ -1,0 +1,24 @@
+Software Test Automation: Web, API and CI Testing with Playwright — Lesson 43: Challenge and Review: CI and Reporting
+Resource: failure-report-checklist.txt
+Purpose: Independent sixty-minute challenge and final review criteria.
+
+60-MINUTE INDEPENDENT CHALLENGE
+[ ] 10 minutes — Record pipeline input or configuration, build, environment, run reference if available, and first failing step.
+[ ] 15 minutes — Identify the affected journey only if the test ran; preserve the test name and exact expected-versus-observed record.
+[ ] 15 minutes — State a proportionate business risk and one specific diagnostic question. Separate evidence from assumptions.
+[ ] 10 minutes — Correct a justified report or pipeline problem; record the original input and why the correction is needed.
+[ ] 10 minutes — Repeat the acceptance check, compare outcomes, and keep both run references; or record what remains pending and why.
+
+CONTRASTING CASE
+If `npm ci` fails before `npx playwright test` starts, label the journey not assessed. Report the installation failure and investigate the dependency or environment issue before claiming an application result.
+
+FINAL REVIEW
+[ ] The report identifies the failed journey, or explicitly says it was not assessed.
+[ ] Expected and observed values come from the same run and checkpoint.
+[ ] Business impact matches the evidence and states meaningful uncertainty.
+[ ] The next diagnostic step asks a testable, specific question.
+[ ] An artifact warning is separate from the test failure it followed.
+[ ] The pipeline input, correction reason, and repeat-check outcome or pending status are retained.
+
+
+Verified course plan date: 2026-11-04

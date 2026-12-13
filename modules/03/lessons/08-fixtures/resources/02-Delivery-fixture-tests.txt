@@ -1,0 +1,19 @@
+Software Test Automation: Web, API and CI Testing with Playwright — Lesson 8: Fixtures
+Resource: Delivery fixture tests
+Purpose: Complete test file showing explicit fixture requests and independent assertions.
+
+Save as tests/delivery.spec.ts
+
+import { test, expect } from './fixtures/delivery';
+
+test('express can be selected', async ({ deliveryPage }) => {
+  await deliveryPage.getByRole('radio', { name: 'Express' }).check();
+  await expect(deliveryPage.getByRole('radio', { name: 'Express' })).toBeChecked();
+});
+
+test('standard is the initial selection', async ({ deliveryPage }) => {
+  await expect(deliveryPage.getByRole('radio', { name: 'Standard' })).toBeChecked();
+  await expect(deliveryPage.getByRole('radio', { name: 'Express' })).not.toBeChecked();
+});
+
+Verified course plan date: 2026-11-04

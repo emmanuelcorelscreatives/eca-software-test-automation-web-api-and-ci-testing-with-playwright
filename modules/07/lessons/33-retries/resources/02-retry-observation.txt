@@ -1,0 +1,15 @@
+Software Test Automation: Web, API and CI Testing with Playwright — Lesson 33: Retries
+Resource: retry-observation.txt
+Purpose: Record attempt-level evidence and the resulting classification without guessing at a cause.
+
+Test and project:
+Retry limit:
+Attempt 0:
+Attempt 1, if run:
+Overall classification: passed / flaky / failed
+What the attempts establish:
+Follow-up:
+
+Fill this in from the completed terminal run. For the controlled simulation, note that its first-attempt failure was deliberately tied to the retry number. For a real journey, describe only the observed attempts until you investigate the cause.
+
+Verified course plan date: 2026-11-04

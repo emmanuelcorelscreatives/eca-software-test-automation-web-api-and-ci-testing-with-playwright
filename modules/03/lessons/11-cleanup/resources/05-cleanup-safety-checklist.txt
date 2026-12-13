@@ -1,0 +1,23 @@
+Software Test Automation: Web, API and CI Testing with Playwright — Lesson 11: Cleanup
+Resource: cleanup-safety-checklist
+Purpose: Provides an acceptance checklist for safe automated cleanup and controlled environment recovery.
+
+[ ] Every created record receives a unique run identifier.
+[ ] Every successful create response has its exact record identifier captured immediately.
+[ ] Every captured record is registered before another setup step can fail.
+[ ] Cleanup runs from a fixture teardown or a guaranteed finally block.
+[ ] Dependent records are deleted before their parent records.
+[ ] Every deletion targets one exact encoded identifier.
+[ ] The live record's complete owner and run identifier are checked before deletion.
+[ ] A missing record is handled as already clean only when the supported API contract defines that behavior.
+[ ] A successful deletion is followed by an absence check when the API supports immediate verification.
+[ ] One cleanup failure does not prevent attempts to remove other owned records.
+[ ] Unresolved cleanup failures include the record kind, identifier, run identifier, and error message.
+[ ] Playwright cleanup failures are attached to the affected test result.
+[ ] Recovery begins with a dry run for one complete run identifier.
+[ ] Recovery requires approved test-support authorization.
+[ ] No cleanup code deletes an entire collection or uses a partial ownership match.
+[ ] The environment is accepted as clean only when all owned records are confirmed absent or an unresolved recovery record has been created.
+
+
+Verified course plan date: 2026-11-04

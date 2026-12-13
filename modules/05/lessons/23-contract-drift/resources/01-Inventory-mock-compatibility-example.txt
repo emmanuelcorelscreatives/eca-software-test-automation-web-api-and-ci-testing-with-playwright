@@ -1,0 +1,115 @@
+Software Test Automation: Web, API and CI Testing with Playwright — Lesson 23: Contract Drift
+Resource: Inventory mock compatibility example
+Purpose: Runnable reference service, initially stale mock, focused Playwright compatibility test, and commands for the lesson demonstration.
+
+From the root of an existing Playwright Test project, create the following files. Keep the mock path identical wherever a browser test serves that mock.
+
+File: reference-service.mjs
+```js
+import http from 'node:http';
+
+const server = http.createServer((request, response) => {
+  if (request.method !== 'GET' || request.url !== '/api/inventory/BOOK-42') {
+    response.writeHead(404);
+    response.end();
+    return;
+  }
+
+  response.writeHead(200, { 'content-type': 'application/json' });
+  response.end(JSON.stringify({
+    sku: 'BOOK-42',
+    availability: 'available',
+    availableQuantity: 3,
+    unitPriceCents: 12900,
+    currency: 'USD',
+    warehouseCode: 'EAST'
+  }));
+});
+
+server.listen(4100, '127.0.0.1', () => {
+  console.log('Inventory reference listening at http://127.0.0.1:4100');
+});
+```
+
+File: mocks/inventory-book-42.json — initially stale on purpose
+```json
+{
+  "sku": "BOOK-42",
+  "availability": "available",
+  "availableQuantity": 3,
+  "currency": "USD"
+}
+```
+
+File: tests/inventory-contract.spec.ts
+```ts
+import { readFileSync } from 'node:fs';
+import { test, expect } from '@playwright/test';
+
+type Inventory = {
+  sku: string;
+  availability: 'available' | 'unavailable';
+  availableQuantity: number;
+  unitPriceCents: number;
+  currency: string;
+};
+
+function checkShape(value: unknown, label: string): asserts value is Inventory {
+  expect(value !== null && typeof value === 'object' && !Array.isArray(value), label).toBe(true);
+  const body = value as Record<string, unknown>;
+
+  expect(body.sku, label).toBe('BOOK-42');
+  expect(['available', 'unavailable'], label).toContain(body.availability);
+  expect(typeof body.availableQuantity, label).toBe('number');
+  expect(Number.isInteger(body.availableQuantity), label).toBe(true);
+  expect((body.availableQuantity as number) >= 0, label).toBe(true);
+  expect(typeof body.unitPriceCents, label).toBe('number');
+  expect(Number.isInteger(body.unitPriceCents), label).toBe(true);
+  expect((body.unitPriceCents as number) > 0, label).toBe(true);
+  expect(body.currency, label).toBe('USD');
+  expect(body.availability === 'available', label)
+    .toBe((body.availableQuantity as number) > 0);
+}
+
+test('inventory mock reflects reference boundary', async ({ request }) => {
+  const response = await request.get('http://127.0.0.1:4100/api/inventory/BOOK-42');
+  expect(response.status()).toBe(200);
+  expect(response.headers()['content-type']).toContain('application/json');
+
+  const real: unknown = await response.json();
+  const mock: unknown = JSON.parse(
+    readFileSync('mocks/inventory-book-42.json', 'utf8')
+  );
+
+  checkShape(real, 'real');
+  checkShape(mock, 'mock');
+  expect(mock.availability, 'purchase state changed').toBe(real.availability);
+  expect(mock.unitPriceCents, 'price shown changed').toBe(real.unitPriceCents);
+});
+```
+
+Terminal one, from the project root:
+```sh
+node reference-service.mjs
+```
+
+Terminal two, from the project root:
+```sh
+curl -i http://127.0.0.1:4100/api/inventory/BOOK-42
+npx playwright test tests/inventory-contract.spec.ts --workers=1
+```
+
+After inspecting the missing-price failure, replace the mock with:
+```json
+{
+  "sku": "BOOK-42",
+  "availability": "available",
+  "availableQuantity": 3,
+  "unitPriceCents": 12900,
+  "currency": "USD"
+}
+```
+
+Run the same Playwright command again. To exercise the business-meaning check, temporarily set the mock's `availability` to `unavailable` and `availableQuantity` to `0`, run the check, and then restore the corrected mock above. For an application project, substitute an approved response from the matching dependency and scenario, and compare only fields and outcomes that the consuming interaction requires.
+
+Verified course plan date: 2026-11-04

@@ -1,0 +1,43 @@
+Software Test Automation: Web, API and CI Testing with Playwright — Lesson 48: Guided Build: Capstone Quality Review
+Resource: Numbered evidence and decision worksheet
+Purpose: Connects the eight work packages, run evidence, and release recommendation while keeping retry and authentication evidence interpretable. ([playwright.dev](https://playwright.dev/docs/test-parallel?utm_source=openai))
+
+Create these files under review/evidence/. For every entry record: relevant business claim; exact test/configuration path; observed run or review artifact; build and test commit; remaining limitation.
+01-scope.md — risk map and primary acceptance condition.
+02-data.md — authorized roles, fixture, record ownership, cleanup.
+03-coverage.md — browser, API, and persisted-result checks.
+04-failures.md — controlled dependency failure, time or contract evidence where applicable.
+05-accessibility-visual.md — keyboard, automated findings, and reviewed visual baseline.
+06-reliability.md — parallel/repeated-run evidence, retries, and unresolved instability.
+07-pipeline.md — controlled build, workflow, protected result and artifacts.
+08-recommendation.md — earlier release reasoning and links to current decision.
+Add distinct, numbered run entries for the primary journey, failure case, newest full suite, and repeated acceptance check. Keep earlier failed runs dated and separate.
+
+DECISION.md
+Application build: [ ]
+Test commit: [ ]
+Recommendation and reason: [ ]
+Primary journey — observed outcome; evidence entry: [ ]
+Unavailable-dependency recovery — observed outcome; evidence entry: [ ]
+Newest complete suite — observed outcome; evidence entry: [ ]
+Repeated acceptance check — outcomes of every execution; evidence entry: [ ]
+Confirmed open defects and business impact: [ ]
+Reliability concerns and impact on confidence: [ ]
+Most important untested behavior and residual risk: [ ]
+Exception, owner, and review date, if applicable: [ ]
+
+RECOVERY.md
+Observed failure and original artifact: [ ]
+Affected journey and build: [ ]
+Investigation and owning code/configuration: [ ]
+Authorized fix plus commit, OR revised decision and impact: [ ]
+New targeted and full-suite evidence, if a fix was made: [ ]
+
+HANDOVER.md
+Fixture/data owner and renewal procedure: [ ]
+Locator and visual-baseline owner and review procedure: [ ]
+Pipeline/report owner and protected artifact access: [ ]
+Open issue and next review: [ ]
+Never attach credentials, saved sign-in state, or unrelated customer records.
+
+Verified course plan date: 2026-11-04

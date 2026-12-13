@@ -1,0 +1,120 @@
+Software Test Automation: Web, API and CI Testing with Playwright — Lesson 14: API Requests
+Resource: Runnable local quote API exercise
+Purpose: Provide the complete service, isolated Playwright configuration, test, and terminal commands used in the demonstration.
+
+Use a practice copy of a Node.js Playwright project with @playwright/test installed. Create the following three files at the project root and run the command appropriate to your shell.
+
+FILE: demo/quote-server.cjs
+const http = require('node:http');
+
+const token = process.env.API_TEST_TOKEN;
+if (!token) throw new Error('Set API_TEST_TOKEN before starting the quote service.');
+
+function send(res, status, body) {
+  res.writeHead(status, { 'content-type': 'application/json' });
+  res.end(JSON.stringify(body));
+}
+
+http.createServer(async (req, res) => {
+  if (req.method === 'GET' && req.url === '/health') {
+    return send(res, 200, { ready: true });
+  }
+
+  if (req.method === 'POST' && req.url === '/api/quotes') {
+    if (req.headers.authorization !== `Bearer ${token}`) {
+      return send(res, 401, { error: 'unauthorized' });
+    }
+
+    let raw = '';
+    for await (const chunk of req) raw += chunk;
+
+    let input;
+    try {
+      input = JSON.parse(raw);
+    } catch {
+      return send(res, 400, { error: 'invalid json' });
+    }
+
+    const prices = { 'NOTEBOOK-24': 2400 };
+    const unitPriceCents = prices[input.sku];
+    if (unitPriceCents === undefined || !Number.isInteger(input.quantity) || input.quantity < 1) {
+      return send(res, 400, { error: 'invalid quote request' });
+    }
+
+    const subtotalCents = unitPriceCents * input.quantity;
+    const shippingCents = 500;
+    return send(res, 200, {
+      sku: input.sku,
+      quantity: input.quantity,
+      currency: 'USD',
+      unitPriceCents,
+      subtotalCents,
+      shippingCents,
+      totalCents: subtotalCents + shippingCents,
+    });
+  }
+
+  return send(res, 404, { error: 'not found' });
+}).listen(4173, '127.0.0.1');
+
+FILE: playwright.api.config.ts
+import { defineConfig } from '@playwright/test';
+
+const token = process.env.API_TEST_TOKEN;
+if (!token) throw new Error('Set API_TEST_TOKEN for the local quote exercise.');
+
+export default defineConfig({
+  testDir: './tests',
+  webServer: {
+    command: 'node demo/quote-server.cjs',
+    url: 'http://127.0.0.1:4173/health',
+    reuseExistingServer: false,
+  },
+  use: {
+    baseURL: 'http://127.0.0.1:4173',
+    extraHTTPHeaders: {
+      Authorization: `Bearer ${token}`,
+    },
+  },
+});
+
+FILE: tests/quote.api.spec.ts
+import { test, expect } from '@playwright/test';
+
+test('quotes two notebooks with shipping', async ({ request }) => {
+  const response = await request.post('/api/quotes', {
+    data: { sku: 'NOTEBOOK-24', quantity: 2 },
+  });
+
+  expect(response.status()).toBe(200);
+  expect(response.headers()['content-type']).toContain('application/json');
+
+  const quote = await response.json();
+  expect(quote).toMatchObject({
+    sku: 'NOTEBOOK-24',
+    quantity: 2,
+    currency: 'USD',
+    unitPriceCents: expect.any(Number),
+    subtotalCents: expect.any(Number),
+    shippingCents: expect.any(Number),
+    totalCents: expect.any(Number),
+  });
+
+  expect(quote.unitPriceCents).toBe(2400);
+  expect(quote.subtotalCents).toBe(4800);
+  expect(quote.shippingCents).toBe(500);
+  expect(quote.totalCents).toBe(5300);
+});
+
+BASH:
+export API_TEST_TOKEN=local-test-token
+npx playwright test tests/quote.api.spec.ts --config=playwright.api.config.ts
+
+POWERSHELL:
+$env:API_TEST_TOKEN = 'local-test-token'
+npx playwright test tests/quote.api.spec.ts --config=playwright.api.config.ts
+
+OPTIONAL LOCAL SENSITIVITY CHECK:
+Temporarily change the service response line to `totalCents: subtotalCents,` and rerun the same test. Inspect the actual assertion result. Restore `totalCents: subtotalCents + shippingCents,` and rerun.
+
+Verified course plan date: 2026-11-04

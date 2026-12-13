@@ -1,0 +1,16 @@
+Software Test Automation: Web, API and CI Testing with Playwright — Lesson 32: Workers and Sharding
+Resource: playwright.parallel.config.ts
+Purpose: Select only the ownership exercise and enable individual-test distribution without changing the existing project configuration.
+
+import { defineConfig } from '@playwright/test';
+
+export default defineConfig({
+  testDir: './tests',
+  testMatch: '**/parallel-ownership.spec.ts',
+  fullyParallel: true,
+  workers: 2,
+  reporter: 'list',
+});
+
+
+Verified course plan date: 2026-11-04

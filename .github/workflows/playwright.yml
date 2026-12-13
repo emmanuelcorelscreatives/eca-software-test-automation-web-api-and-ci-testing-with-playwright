@@ -1,0 +1,40 @@
+name: Local booking quality checks
+on:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      stored_defect:
+        description: Demonstrate backend mismatch (expected failing test)
+        type: boolean
+        default: false
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      LAB_BOOKING_MODE: ${{ github.event_name == 'workflow_dispatch' && inputs.stored_defect && 'stored-pending' || 'normal' }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Test local application
+        # L28 has a reviewed baseline only on the documented local reference environment.
+        run: npm test -- --grep-invert L28
+      - name: Preserve diagnostic reports
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: booking-quality-evidence
+          path: |
+            playwright-report/
+            test-results/
+          if-no-files-found: error
+          retention-days: 7

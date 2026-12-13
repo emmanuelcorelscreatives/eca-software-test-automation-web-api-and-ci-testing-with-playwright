@@ -1,0 +1,7 @@
+Software Test Automation: Web, API and CI Testing with Playwright — Lesson 18: Guided Build: API and Browser Coverage
+Resource: Implementation references
+Purpose: Reference notes for the Playwright APIs used in the example.
+
+Playwright's webServer configuration starts a local service and can wait for a readiness URL; baseURL supports relative navigation and requests. ([playwright.dev](https://playwright.dev/docs/test-webserver?utm_source=openai)) The request fixture supports direct POST requests with JSON data, and an API response exposes status() and json(). ([playwright.dev](https://playwright.dev/docs/api/class-apirequestcontext?utm_source=openai)) Playwright's locator assertions retry while waiting for a matching visible state. ([playwright.dev](https://playwright.dev/docs/test-assertions?utm_source=openai)) A separate request fixture does not automatically share the browser context's cookies; page.request does share that browser context's cookie jar. ([playwright.dev](https://playwright.dev/docs/api/class-apirequestcontext?utm_source=openai))
+
+Verified course plan date: 2026-11-04

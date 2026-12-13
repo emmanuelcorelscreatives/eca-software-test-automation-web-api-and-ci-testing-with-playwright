@@ -1,0 +1,29 @@
+Software Test Automation: Web, API and CI Testing with Playwright — Lesson 5: Assertions and Waiting
+Resource: assertions-waiting.spec.ts
+Purpose: Complete test used in the demonstration, ready to place in the project's tests directory.
+
+import { test, expect } from '@playwright/test';
+
+test('completing a todo updates the visible count', async ({ page }) => {
+  await page.goto('https://demo.playwright.dev/todomvc/');
+
+  const input = page.getByRole('textbox', { name: 'What needs to be done?' });
+  await expect(input).toBeVisible();
+
+  await input.fill('Review invoice');
+  await input.press('Enter');
+
+  const item = page.getByRole('listitem').filter({ hasText: 'Review invoice' });
+  await expect(item).toBeVisible();
+  await expect(page.getByRole('contentinfo')).toContainText('1 item left');
+
+  const toggle = item.getByRole('checkbox', { name: 'Toggle Todo' });
+  await toggle.check();
+  await expect(toggle).toBeChecked();
+  await expect(page.getByRole('contentinfo')).toContainText('0 items left');
+});
+
+// Run from the project directory:
+// npx playwright test tests/assertions-waiting.spec.ts
+
+Verified course plan date: 2026-11-04

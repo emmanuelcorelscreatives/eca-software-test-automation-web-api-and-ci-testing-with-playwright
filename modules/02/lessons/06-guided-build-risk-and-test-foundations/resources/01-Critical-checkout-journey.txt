@@ -1,0 +1,34 @@
+Software Test Automation: Web, API and CI Testing with Playwright — Lesson 6: Guided Build: Risk and Test Foundations
+Resource: Critical checkout journey
+Purpose: Complete Playwright test file to build during the lesson.
+
+File: tests/checkout-critical.spec.ts
+
+import { test, expect } from '@playwright/test';
+
+test('customer completes checkout for one backpack', async ({ page }) => {
+  await page.goto('https://www.saucedemo.com/');
+
+  await page.locator('[data-test="username"]').fill('standard_user');
+  await page.locator('[data-test="password"]').fill('secret_sauce');
+  await page.locator('[data-test="login-button"]').click();
+  await expect(page.getByText('Products', { exact: true })).toBeVisible();
+
+  await page.locator('[data-test="add-to-cart-sauce-labs-backpack"]').click();
+  await expect(page.locator('[data-test="shopping-cart-badge"]')).toHaveText('1');
+
+  await page.locator('[data-test="shopping-cart-link"]').click();
+  await expect(page.getByText('Sauce Labs Backpack', { exact: true })).toBeVisible();
+  await page.locator('[data-test="checkout"]').click();
+
+  await page.locator('[data-test="firstName"]').fill('Test');
+  await page.locator('[data-test="lastName"]').fill('Buyer');
+  await page.locator('[data-test="postalCode"]').fill('12345');
+  await page.locator('[data-test="continue"]').click();
+
+  await expect(page.getByText('Sauce Labs Backpack', { exact: true })).toBeVisible();
+  await page.locator('[data-test="finish"]').click();
+  await expect(page.getByText('Thank you for your order!', { exact: true })).toBeVisible();
+});
+
+Verified course plan date: 2026-11-04

@@ -1,0 +1,65 @@
+Software Test Automation: Web, API and CI Testing with Playwright — Lesson 34: Traces and Artifacts
+Resource: Failure-artifact example
+Purpose: Copyable configuration and controlled failing test for the demonstrated inspection.
+
+In your existing playwright.config.ts, merge these properties into defineConfig; retain your existing projects, retries, and other settings. Merge the use entries into any existing use object.
+
+outputDir: 'test-results',
+preserveOutput: 'failures-only',
+reporter: [['list'], ['html', { open: 'never' }]],
+use: {
+  screenshot: 'only-on-failure',
+  trace: 'retain-on-failure',
+  video: 'off',
+},
+
+Create tests/failure-artifacts.spec.ts:
+
+import { test, expect } from '@playwright/test';
+
+test('checkout shows confirmation', async ({ page }, testInfo) => {
+  const errors: string[] = [];
+  page.on('console', message => {
+    if (message.type() === 'error' &&
+        message.text() === 'Payment request failed') {
+      errors.push('Payment request failed');
+    }
+  });
+
+  await page.setContent(`
+    <main>
+      <h1>Checkout</h1>
+      <button onclick="console.error('Payment request failed'); document.getElementById('status').textContent = 'Payment unavailable'">Place order</button>
+      <p id="status" role="status">Ready to order</p>
+    </main>
+  `);
+
+  try {
+    await test.step('Submit the order', async () => {
+      await page.getByRole('button', { name: 'Place order' }).click();
+    });
+    await test.step('Check the confirmation', async () => {
+      await expect(page.getByRole('status')).toHaveText(
+        'Order confirmed', { timeout: 1500 }
+      );
+    });
+  } catch (error) {
+    await testInfo.attach('browser-errors', {
+      body: errors.join('\n') || 'No allowlisted browser errors',
+      contentType: 'text/plain',
+    });
+    throw error;
+  }
+});
+
+Add to .gitignore:
+
+test-results/
+playwright-report/
+
+From the project directory:
+
+npx playwright test tests/failure-artifacts.spec.ts
+npx playwright show-report
+
+Verified course plan date: 2026-11-04

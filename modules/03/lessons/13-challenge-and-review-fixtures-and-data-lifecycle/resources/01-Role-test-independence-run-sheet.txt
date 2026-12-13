@@ -1,0 +1,23 @@
+Software Test Automation: Web, API and CI Testing with Playwright — Lesson 13: Challenge and Review: Fixtures and Data Lifecycle
+Resource: Role-test independence run sheet
+Purpose: Run the two role tests separately and compare their original and reversed declaration orders.
+
+Run from the Playwright project root. Replace the spec path, project name, and test titles if yours differ. Keep the same application build and environment for every run.
+
+Buyer alone:
+npx playwright test tests/role-lifecycle.spec.ts --project=chromium --workers=1 --retries=0 --grep="buyer sees own booking" --reporter=list
+
+Agent alone:
+npx playwright test tests/role-lifecycle.spec.ts --project=chromium --workers=1 --retries=0 --grep="agent sees assigned booking" --reporter=list
+
+Original paired order:
+npx playwright test tests/role-lifecycle.spec.ts --project=chromium --workers=1 --retries=0 --reporter=list
+
+Move the entire agent test block above the buyer test block in the spec without changing either assertion. If the project enables fully parallel tests, set test.describe.configure({ mode: 'default' }); in this diagnostic spec. Save the file.
+
+Reversed paired order:
+npx playwright test tests/role-lifecycle.spec.ts --project=chromium --workers=1 --retries=0 --reporter=list
+
+After any correction, rerun the two isolated commands and the reversed paired command. For each run, confirm which tests actually executed before interpreting their status.
+
+Verified course plan date: 2026-11-04

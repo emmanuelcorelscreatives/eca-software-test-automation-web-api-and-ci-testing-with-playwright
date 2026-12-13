@@ -1,0 +1,63 @@
+Software Test Automation: Web, API and CI Testing with Playwright — Lesson 19: Challenge and Review: API and Browser Coverage
+Resource: checkout-consistency.spec.ts
+Purpose: Complete reference test that compares a successful checkout interface state with the stored order outcome.
+
+import { test, expect } from '../fixtures/checkout-test';
+
+type OrderSnapshot = {
+  id: string;
+  customerEmail: string;
+  paymentStatus: 'CAPTURED' | 'DECLINED';
+  fulfillmentStatus: 'READY' | 'ON_HOLD';
+};
+
+test('confirmed checkout persists captured payment and ready order', async ({
+  page,
+  request,
+  checkoutData,
+}, testInfo) => {
+  await page.goto('/checkout');
+  await page.getByLabel('Email').fill(checkoutData.email);
+  await page.getByRole('button', { name: 'Place order' }).click();
+
+  await expect(
+    page.getByRole('heading', { name: 'Order confirmed' })
+  ).toBeVisible();
+
+  const orderId = (
+    await page.getByTestId('order-id').innerText()
+  ).trim();
+
+  expect(
+    orderId,
+    'confirmation should expose the created order id'
+  ).not.toBe('');
+
+  const storedResponse = await request.get(
+    `/api/orders/${orderId}`
+  );
+  await expect(storedResponse).toBeOK();
+
+  const observed =
+    await storedResponse.json() as OrderSnapshot;
+
+  const expected: Partial<OrderSnapshot> = {
+    id: orderId,
+    customerEmail: checkoutData.email,
+    paymentStatus: 'CAPTURED',
+    fulfillmentStatus: 'READY',
+  };
+
+  await testInfo.attach('expected-vs-observed-order', {
+    body: JSON.stringify({ expected, observed }, null, 2),
+    contentType: 'application/json',
+  });
+
+  expect(
+    observed,
+    'UI confirmation and stored order must agree'
+  ).toMatchObject(expected);
+});
+
+
+Verified course plan date: 2026-11-04

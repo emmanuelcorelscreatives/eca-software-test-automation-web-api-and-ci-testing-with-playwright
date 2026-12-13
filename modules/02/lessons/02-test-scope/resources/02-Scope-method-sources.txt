@@ -1,0 +1,11 @@
+Software Test Automation: Web, API and CI Testing with Playwright — Lesson 2: Test Scope
+Resource: Scope-method sources
+Purpose: Source grounding for the risk and test-boundary distinctions used in the worksheet.
+
+Risk-based testing focuses effort using the likelihood and impact of product risks. ([istqb.org](https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf?utm_source=openai))
+Playwright recommends testing user-visible behavior rather than hidden implementation details. ([playwright.dev](https://playwright.dev/docs/best-practices?trk=article-ssr-frontend-pulse_little-text-block&utm_source=openai))
+Playwright supports direct API checks, including checks of server-side outcomes after browser actions. ([playwright.dev](https://playwright.dev/docs/api-testing?utm_source=openai))
+The practical test pyramid distinguishes narrow unit checks from broader integrated checks and cautions against unnecessary duplication. ([martinfowler.com](https://www.martinfowler.com/articles/practical-test-pyramid.html?utm_source=openai))
+Google Sheets supports creating a spreadsheet and entering data in cells. ([support.google.com](https://support.google.com/docs/answer/6000292?hl=en-to&utm_source=openai))
+
+Verified course plan date: 2026-11-04

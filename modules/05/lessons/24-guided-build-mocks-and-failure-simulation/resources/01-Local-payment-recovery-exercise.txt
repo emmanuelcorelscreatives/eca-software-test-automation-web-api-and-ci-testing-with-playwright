@@ -1,0 +1,174 @@
+Software Test Automation: Web, API and CI Testing with Playwright — Lesson 24: Guided Build: Mocks and Failure Simulation
+Resource: Local payment recovery exercise
+Purpose: Complete files for reproducing the controlled failure and recovery test.
+
+Save the following three files in an existing project with @playwright/test installed. The server is a local exercise and makes no charges.
+
+FILE: demo-server.mjs
+import { createServer } from 'node:http';
+
+const html = `<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Local checkout</title></head>
+<body>
+  <h1>Checkout</h1>
+  <button id="pay">Pay now</button>
+  <p id="payment-status" role="status">Ready to pay</p>
+  <script>
+    const button = document.querySelector('#pay');
+    const status = document.querySelector('#payment-status');
+    button.addEventListener('click', async () => {
+      button.disabled = true;
+      button.textContent = 'Processing';
+      status.textContent = 'Processing payment';
+      try {
+        const response = await fetch('/api/payments', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ paymentMethod: 'card' })
+        });
+        const payload = await response.json();
+        if (response.status === 503 && payload.code === 'PAYMENT_UNAVAILABLE') {
+          status.textContent = payload.message + '. Try again.';
+          button.textContent = 'Try again';
+          return;
+        }
+        if (!response.ok) throw new Error('Payment request failed');
+        status.textContent = 'Payment confirmed for order ' + payload.orderId;
+        button.textContent = 'Paid';
+      } catch {
+        status.textContent = 'Unable to process payment. Try again.';
+        button.textContent = 'Try again';
+      } finally {
+        if (button.textContent !== 'Paid') button.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>`;
+
+function sendJson(res, status, body) {
+  res.writeHead(status, { 'content-type': 'application/json' });
+  res.end(JSON.stringify(body));
+}
+
+createServer(async (req, res) => {
+  const path = new URL(req.url ?? '/', 'http://127.0.0.1:4173').pathname;
+  if (req.method === 'GET' && path === '/') {
+    res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' });
+    res.end(html);
+    return;
+  }
+  if (req.method === 'POST' && path === '/api/payments') {
+    try {
+      let raw = '';
+      for await (const chunk of req) raw += chunk;
+      const body = JSON.parse(raw);
+      if (body.paymentMethod === 'unavailable') {
+        sendJson(res, 503, {
+          code: 'PAYMENT_UNAVAILABLE',
+          message: 'Payment is temporarily unavailable'
+        });
+      } else if (body.paymentMethod === 'card') {
+        sendJson(res, 200, { status: 'confirmed', orderId: 'ord_demo_001' });
+      } else {
+        sendJson(res, 400, { code: 'INVALID_METHOD' });
+      }
+    } catch {
+      sendJson(res, 400, { code: 'INVALID_REQUEST' });
+    }
+    return;
+  }
+  sendJson(res, 404, { code: 'NOT_FOUND' });
+}).listen(4173, '127.0.0.1');
+
+FILE: playwright.recovery.config.ts
+import { defineConfig } from '@playwright/test';
+
+export default defineConfig({
+  testDir: './tests',
+  projects: [{ name: 'chromium', use: { browserName: 'chromium' } }],
+  use: { baseURL: 'http://127.0.0.1:4173' },
+  webServer: {
+    command: 'node demo-server.mjs',
+    url: 'http://127.0.0.1:4173/',
+    reuseExistingServer: false
+  },
+  reporter: [
+    ['line'],
+    ['html', { open: 'never', outputFolder: 'playwright-report-recovery' }]
+  ]
+});
+
+FILE: tests/payment-recovery.spec.ts
+import { test, expect } from '@playwright/test';
+
+test('unavailable payment allows a successful retry', async ({ page, request }) => {
+  const realUnavailable = await request.post('/api/payments', {
+    data: { paymentMethod: 'unavailable' }
+  });
+  expect(realUnavailable.status()).toBe(503);
+  const failureBody = await realUnavailable.json();
+  expect(failureBody).toEqual({
+    code: 'PAYMENT_UNAVAILABLE',
+    message: 'Payment is temporarily unavailable'
+  });
+  await test.info().attach('unavailable-payment-response', {
+    body: JSON.stringify({ status: realUnavailable.status(), body: failureBody }, null, 2),
+    contentType: 'application/json'
+  });
+
+  let failedOnce = false;
+  const paymentStatuses: number[] = [];
+  page.on('response', response => {
+    if (response.url() === 'http://127.0.0.1:4173/api/payments' &&
+        response.request().method() === 'POST') {
+      paymentStatuses.push(response.status());
+    }
+  });
+  await page.route('**/api/payments', async route => {
+    if (route.request().method() !== 'POST' || failedOnce) {
+      await route.fallback();
+      return;
+    }
+    failedOnce = true;
+    await route.fulfill({
+      status: 503,
+      contentType: 'application/json',
+      body: JSON.stringify(failureBody)
+    });
+  });
+
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Pay now' }).click();
+  await expect(page.getByRole('status')).toHaveText(
+    'Payment is temporarily unavailable. Try again.'
+  );
+  await expect(page.getByRole('button', { name: 'Try again' })).toBeEnabled();
+  await expect(page.getByText(/Payment confirmed/)).toHaveCount(0);
+  expect(failedOnce).toBe(true);
+  expect(paymentStatuses).toEqual([503]);
+
+  const retryResponsePromise = page.waitForResponse(response =>
+    response.url() === 'http://127.0.0.1:4173/api/payments' &&
+    response.request().method() === 'POST' && response.status() === 200
+  );
+  await page.getByRole('button', { name: 'Try again' }).click();
+  const retryResponse = await retryResponsePromise;
+  expect(await retryResponse.json()).toEqual({
+    status: 'confirmed', orderId: 'ord_demo_001'
+  });
+  await expect(page.getByRole('status')).toHaveText(
+    'Payment confirmed for order ord_demo_001'
+  );
+  await expect(page.getByRole('button', { name: 'Paid' })).toBeDisabled();
+  expect(paymentStatuses).toEqual([503, 200]);
+});
+
+RUN:
+npx playwright test tests/payment-recovery.spec.ts --config=playwright.recovery.config.ts
+
+OPEN THE RECORDED REPORT:
+npx playwright show-report playwright-report-recovery
+
+Verified course plan date: 2026-11-04

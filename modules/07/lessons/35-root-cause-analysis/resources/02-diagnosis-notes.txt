@@ -1,0 +1,32 @@
+Software Test Automation: Web, API and CI Testing with Playwright — Lesson 35: Root-Cause Analysis
+Resource: diagnosis-notes.txt
+Purpose: Record a falsifiable classification without confusing an observed failure with its proposed cause.
+
+Failure and run conditions:
+Test name:
+Browser project and application build:
+Worker count, retry count, and relevant data state:
+
+Observed symptom:
+Expected result:
+Observed result and failing step:
+
+Evidence:
+Acceptance rule:
+Starting data and user role:
+Action shown in trace:
+Page state after action:
+Relevant application or test implementation:
+Repeated-run comparison:
+Recent application or test change worth checking:
+
+Classification (application, test, or environment):
+Reason the evidence points to this boundary:
+Alternative explanation still possible:
+Evidence that would change this classification:
+
+Next validating experiment:
+Possible outcomes and what each would mean:
+Appropriate owner and evidence to hand over:
+
+Verified course plan date: 2026-11-04

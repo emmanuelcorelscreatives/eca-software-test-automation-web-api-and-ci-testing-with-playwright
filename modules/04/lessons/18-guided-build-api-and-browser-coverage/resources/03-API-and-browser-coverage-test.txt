@@ -1,0 +1,54 @@
+Software Test Automation: Web, API and CI Testing with Playwright — Lesson 18: Guided Build: API and Browser Coverage
+Resource: API and browser coverage test
+Purpose: Two independent tests: one checks the service create-and-read behavior; the other checks the browser journey and reads back its saved booking. Save as tests/booking-coverage.spec.ts.
+
+import { randomUUID } from 'node:crypto';
+import { test, expect } from '@playwright/test';
+
+test('booking service creates and returns the requested morning booking', async ({ request }) => {
+  const customerName = 'Service guest ' + randomUUID();
+  const createdResponse = await request.post('/api/bookings', {
+    data: { customerName, slot: 'morning' }
+  });
+
+  expect(createdResponse.status()).toBe(201);
+  const created = await createdResponse.json();
+  expect(created.id).toMatch(/^[0-9a-f-]{36}$/);
+  expect(created).toMatchObject({
+    customerName,
+    slot: 'morning',
+    status: 'confirmed'
+  });
+
+  const savedResponse = await request.get('/api/bookings/' + created.id);
+  expect(savedResponse.status()).toBe(200);
+  expect(await savedResponse.json()).toEqual(created);
+});
+
+test('browser booking confirms and the service returns the same saved result', async ({ page, request }) => {
+  const customerName = 'Browser guest ' + randomUUID();
+
+  await page.goto('/');
+  await page.getByRole('textbox', { name: 'Customer name' }).fill(customerName);
+  await page.getByLabel('Time slot').selectOption('morning');
+  await page.getByRole('button', { name: 'Reserve' }).click();
+  await expect(page.getByRole('status')).toHaveText('Booking confirmed');
+
+  const reference = page.getByTestId('booking-reference');
+  await expect(reference).toHaveText(/^[0-9a-f-]{36}$/);
+  const id = (await reference.textContent())?.trim();
+  expect(id).toMatch(/^[0-9a-f-]{36}$/);
+
+  const savedResponse = await request.get('/api/bookings/' + id);
+  expect(savedResponse.status()).toBe(200);
+  const saved = await savedResponse.json();
+  expect(saved).toMatchObject({
+    id,
+    customerName,
+    slot: 'morning',
+    status: 'confirmed'
+  });
+});
+
+
+Verified course plan date: 2026-11-04

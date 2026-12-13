@@ -1,0 +1,32 @@
+Software Test Automation: Web, API and CI Testing with Playwright — Lesson 3: Playwright Setup
+Resource: Playwright configuration and baseline test
+Purpose: Complete project configuration and minimal application-access check.
+
+Save as playwright.config.ts:
+
+import { defineConfig } from '@playwright/test';
+
+export default defineConfig({
+  testDir: './tests',
+  use: {
+    baseURL: 'http://127.0.0.1:4173',
+  },
+  webServer: {
+    command: 'npm run start',
+    url: 'http://127.0.0.1:4173/health',
+    reuseExistingServer: false,
+  },
+});
+
+Save as tests/baseline.spec.ts:
+
+import { test } from '@playwright/test';
+
+test('local application responds', async ({ page }) => {
+  const response = await page.goto('/');
+  if (response?.status() !== 200) {
+    throw new Error(`Expected HTTP 200, got ${response?.status()}`);
+  }
+});
+
+Verified course plan date: 2026-11-04

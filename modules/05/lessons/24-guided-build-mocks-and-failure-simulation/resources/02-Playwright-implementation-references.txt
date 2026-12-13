@@ -1,0 +1,7 @@
+Software Test Automation: Web, API and CI Testing with Playwright — Lesson 24: Guided Build: Mocks and Failure Simulation
+Resource: Playwright implementation references
+Purpose: Primary documentation for the demonstrated routing, server, assertions, attachment, and report behavior.
+
+Playwright documents request interception and response fulfillment. ([playwright.dev](https://playwright.dev/docs/network?utm_source=openai)) Route fallback permits a request to continue through other matching handlers and, ultimately, to the network. ([playwright.dev](https://playwright.dev/docs/api/class-route?utm_source=openai)) The webServer and baseURL settings support the local application arrangement used here. ([playwright.dev](https://playwright.dev/docs/test-webserver?utm_source=openai)) Locator assertions such as toHaveText and toBeEnabled retry while waiting for the expected page state. ([playwright.dev](https://playwright.dev/docs/test-assertions?utm_source=openai)) Test attachments and the HTML reporter provide the recorded response and run result used for review. ([playwright.dev](https://playwright.dev/docs/api/class-test?utm_source=openai))
+
+Verified course plan date: 2026-11-04

@@ -1,0 +1,51 @@
+{
+  "format": 1,
+  "scope": "Local reviewed L26/L28 source companion; not live delivery",
+  "narration_source": "Saved lesson 26 and 28 scripts; comparison recorded in each handout",
+  "successors": [
+    {
+      "lesson": 26,
+      "slot": 1,
+      "original": "01-tests-checkout-accessibility.spec.ts.txt",
+      "successor": "lesson26/01-accessibility-test.md"
+    },
+    {
+      "lesson": 26,
+      "slot": 2,
+      "original": "02-Accessibility-scan-commands.txt",
+      "successor": "lesson26/02-offline-setup.md"
+    },
+    {
+      "lesson": 26,
+      "slot": 3,
+      "original": "03-Finding-record.txt",
+      "successor": "lesson26/03-finding-record.md"
+    },
+    {
+      "lesson": 28,
+      "slot": 1,
+      "original": "01-visual-baseline.spec.ts.txt",
+      "successor": "lesson28/01-visual-baseline-test.md"
+    },
+    {
+      "lesson": 28,
+      "slot": 2,
+      "original": "02-Visual-baseline-review.txt",
+      "successor": "lesson28/02-baseline-review.md"
+    }
+  ],
+  "required_companion": "quality-labs.zip",
+  "excluded_prerequisites": [
+    "Node/npm binaries",
+    "npm cache",
+    "node_modules",
+    "Chromium binaries",
+    "OS libraries"
+  ],
+  "engine": {
+    "name": "axe-core",
+    "version": "4.13.0",
+    "sha256": "c24f097bd2f451d4f933e8bc7d8d539f8672a2ebcb5cc9f9f3eec8ca9470a0c1"
+  },
+  "baseline_sha256": "d1495a37525cd5be0585be51804850d9858b257d25fa9ecdfdd808baa5871ff9"
+}

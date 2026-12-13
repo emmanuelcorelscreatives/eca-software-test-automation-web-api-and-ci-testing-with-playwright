@@ -1,0 +1,51 @@
+Software Test Automation: Web, API and CI Testing with Playwright — Lesson 13: Challenge and Review: Fixtures and Data Lifecycle
+Resource: Fixture milestone evidence record
+Purpose: Preserve the inputs, acceptance conditions, observations, and reason for any correction during approximately 60 minutes of independent practice.
+
+Project and run inputs
+Spec file: __________
+Fixture file: __________
+Playwright project: __________
+Application build or environment: __________
+Role A and its owned record: __________
+Role B and its assigned record: __________
+
+Acceptance conditions
+Role A must: __________
+Role B must: __________
+Distinct record identifier asserted by each test: __________
+
+Run 1 — Role A alone
+Command: __________
+Expected selection and behavior: __________
+Observed selection, status, and first failing step, if any: __________
+
+Run 2 — Role B alone
+Command: __________
+Expected selection and behavior: __________
+Observed selection, status, and first failing step, if any: __________
+
+Run 3 — Original order
+Command: __________
+Expected order and behavior: __________
+Observed order, per-test statuses, and first failing step, if any: __________
+
+Change made solely to test order: __________
+If needed, diagnostic execution-mode setting: __________
+
+Run 4 — Reversed order
+Command: __________
+Expected order and behavior: __________
+Observed order, per-test statuses, and first failing step, if any: __________
+
+Correction, if needed
+Test or shared value that supplied hidden setup: __________
+Fixture that now owns that setup and cleanup: __________
+Role state checked: __________
+Why the correction addresses the observed failure without weakening the assertion: __________
+Results of isolated and reversed-order reruns: __________
+Unresolved condition or limit, if any: __________
+
+Deliverable: retain the runnable spec, any fixture edit, and this expected-versus-observed record together.
+
+Verified course plan date: 2026-11-04

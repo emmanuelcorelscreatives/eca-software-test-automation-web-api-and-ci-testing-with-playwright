@@ -1,0 +1,130 @@
+Software Test Automation: Web, API and CI Testing with Playwright — Lesson 10: Data Creation
+Resource: Local reservation data-creation example
+Purpose: Runnable local application, Playwright configuration, and test demonstrating a fresh API-created record handed to browser code.
+
+Use an existing Playwright project with @playwright/test installed. Save these three files at the paths shown. The configuration below is complete for this standalone example; if your project already has a configuration, merge its baseURL and webServer settings instead of discarding your other settings. Run: npx playwright test tests/data-creation.spec.ts. To exercise repeated creation with two workers, run: npx playwright test tests/data-creation.spec.ts --workers=2 --repeat-each=4.
+
+FILE: app.mjs
+```js
+import { createServer } from 'node:http';
+import { randomUUID } from 'node:crypto';
+
+const records = new Map();
+const references = new Set();
+const escapeHtml = value => String(value).replace(/[&<>"']/g, char => ({
+  '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+})[char]);
+
+createServer(async (req, res) => {
+  const url = new URL(req.url ?? '/', 'http://127.0.0.1:3187');
+
+  if (req.method === 'GET' && url.pathname === '/health') {
+    res.writeHead(200, { 'Content-Type': 'text/plain' });
+    res.end('ready');
+    return;
+  }
+
+  if (req.method === 'POST' && url.pathname === '/api/reservations') {
+    try {
+      const chunks = [];
+      for await (const chunk of req) chunks.push(chunk);
+      const { reference, guestName, roomType, nights } =
+        JSON.parse(Buffer.concat(chunks).toString('utf8'));
+      if (typeof reference !== 'string' ||
+          !/^pw-booking-[0-9a-f-]{36}$/.test(reference) ||
+          typeof guestName !== 'string' || !guestName.trim() ||
+          roomType !== 'standard' ||
+          !Number.isInteger(nights) || nights < 1 || nights > 14) {
+        res.writeHead(400).end();
+        return;
+      }
+      if (references.has(reference)) {
+        res.writeHead(409).end();
+        return;
+      }
+      const record = { id: randomUUID(), reference, guestName, roomType, nights };
+      references.add(reference);
+      records.set(record.id, record);
+      res.writeHead(201, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ id: record.id, reference: record.reference }));
+    } catch {
+      res.writeHead(400).end();
+    }
+    return;
+  }
+
+  if (req.method === 'GET' && url.pathname.startsWith('/reservations/')) {
+    const id = url.pathname.slice('/reservations/'.length);
+    const record = records.get(id);
+    if (!record) {
+      res.writeHead(404).end();
+      return;
+    }
+    res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
+    res.end(`<!doctype html><html lang="en"><meta charset="utf-8"><title>Reservation</title><body><main><h1>${escapeHtml(record.guestName)}</h1><p>Reference: ${escapeHtml(record.reference)}</p><p>Room: ${escapeHtml(record.roomType)}</p></main></body></html>`);
+    return;
+  }
+
+  res.writeHead(404).end();
+}).listen(3187, '127.0.0.1');
+```
+
+FILE: playwright.config.ts
+```ts
+import { defineConfig } from '@playwright/test';
+
+export default defineConfig({
+  testDir: './tests',
+  use: { baseURL: 'http://127.0.0.1:3187' },
+  webServer: {
+    command: 'node app.mjs',
+    url: 'http://127.0.0.1:3187/health',
+    reuseExistingServer: false,
+  },
+});
+```
+
+FILE: tests/data-creation.spec.ts
+```ts
+import { randomUUID } from 'node:crypto';
+import { test as base, expect } from '@playwright/test';
+
+type Reservation = {
+  id: string;
+  reference: string;
+  guestName: string;
+};
+
+const test = base.extend<{ reservation: Reservation }>({
+  reservation: async ({ request }, use) => {
+    const guestName = 'Ada Example';
+    const reference = `pw-booking-${randomUUID()}`;
+    const response = await request.post('/api/reservations', {
+      data: { reference, guestName, roomType: 'standard', nights: 2 },
+    });
+
+    if (!response.ok()) {
+      throw new Error(`Reservation setup failed (${response.status()}): ${await response.text()}`);
+    }
+
+    const created: { id?: unknown; reference?: unknown } = await response.json();
+    if (typeof created.id !== 'string' || !created.id ||
+        created.reference !== reference) {
+      throw new Error('Reservation setup did not return the expected ID and reference');
+    }
+
+    console.log(`Created ${created.id} for ${reference}`);
+    await use({ id: created.id, reference, guestName });
+  },
+});
+
+test('opens its own prepared reservation', async ({ reservation, page }) => {
+  await page.goto(`/reservations/${encodeURIComponent(reservation.id)}`);
+  await expect(page.getByRole('heading', { name: reservation.guestName })).toBeVisible();
+  await expect(page.getByText(reservation.reference)).toBeVisible();
+});
+```
+
+When adapting this example, replace the local service route, required request fields, and response mapping with your application's supported creation contract. Generate the reference separately for every test use, and pass the returned record ID to the consuming test.
+
+Verified course plan date: 2026-11-04

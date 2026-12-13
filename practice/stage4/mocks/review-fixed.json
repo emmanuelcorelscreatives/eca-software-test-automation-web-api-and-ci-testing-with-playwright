@@ -1,0 +1,10 @@
+{
+  "unavailable": {
+    "availability": "unavailable",
+    "reason": "sold_out"
+  },
+  "available": {
+    "availability": "available",
+    "reason": null
+  }
+}

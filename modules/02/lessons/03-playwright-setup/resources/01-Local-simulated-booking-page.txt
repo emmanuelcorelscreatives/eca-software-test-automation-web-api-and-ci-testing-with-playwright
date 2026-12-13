@@ -1,0 +1,26 @@
+Software Test Automation: Web, API and CI Testing with Playwright — Lesson 3: Playwright Setup
+Resource: Local simulated booking page
+Purpose: Complete, stateless application file for the local setup demonstration.
+
+Save as demo-app/server.mjs:
+
+import { createServer } from 'node:http';
+
+createServer((request, response) => {
+  if (request.url === '/health') {
+    response.writeHead(200, { 'content-type': 'text/plain; charset=utf-8' });
+    response.end('OK');
+    return;
+  }
+
+  if (request.url === '/') {
+    response.writeHead(200, { 'content-type': 'text/html; charset=utf-8' });
+    response.end('<!doctype html><html lang="en"><head><title>Simulated booking page</title></head><body><main><h1>Simulated booking page</h1><p>Local setup substitute; no bookings are saved.</p></main></body></html>');
+    return;
+  }
+
+  response.writeHead(404, { 'content-type': 'text/plain; charset=utf-8' });
+  response.end('Not found');
+}).listen(4173, '127.0.0.1');
+
+Verified course plan date: 2026-11-04

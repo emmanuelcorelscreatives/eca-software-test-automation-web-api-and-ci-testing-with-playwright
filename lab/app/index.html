@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Book a time</title>
+</head>
+<body>
+  <main>
+    <h1>Book a time</h1>
+    <p>Local practice only. Enter a synthetic guest name.</p>
+    <form id="booking-form">
+      <label for="customer">Customer name</label>
+      <input id="customer" name="customer" required maxlength="80">
+      <label for="slot">Time slot</label>
+      <select id="slot" name="slot">
+        <option value="morning">Morning</option>
+        <option value="afternoon">Afternoon</option>
+      </select>
+      <button type="submit">Reserve</button>
+    </form>
+    <p role="status" id="status"></p>
+    <p id="confirmation" hidden>Reference: <span data-testid="booking-reference"></span></p>
+  </main>
+  <script>
+    const form = document.querySelector('#booking-form');
+    const button = form.querySelector('button');
+    const status = document.querySelector('#status');
+    const confirmation = document.querySelector('#confirmation');
+    const reference = confirmation.querySelector('span');
+    form.addEventListener('submit', async event => {
+      event.preventDefault();
+      button.disabled = true;
+      confirmation.hidden = true;
+      reference.textContent = '';
+      status.textContent = 'Submitting reservation';
+      try {
+        const response = await fetch('/api/bookings', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ customerName: form.elements.customer.value, slot: form.elements.slot.value }),
+        });
+        if (response.status !== 201) throw new Error('Booking not created');
+        const booking = await response.json();
+        reference.textContent = booking.id;
+        confirmation.hidden = false;
+        status.textContent = 'Booking confirmed';
+      } catch {
+        status.textContent = 'Reservation unavailable';
+      } finally {
+        button.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>

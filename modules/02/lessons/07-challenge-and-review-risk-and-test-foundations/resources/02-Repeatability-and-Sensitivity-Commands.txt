@@ -1,0 +1,16 @@
+Software Test Automation: Web, API and CI Testing with Playwright — Lesson 7: Challenge and Review: Risk and Test Foundations
+Resource: Repeatability and Sensitivity Commands
+Purpose: Provides the exact commands used to repeat the selected checkout test and inspect its final state.
+
+Baseline or restored three-run check:
+npx playwright test tests/checkout.spec.ts --project=chromium --workers=1 --repeat-each=3
+
+Independent five-run challenge:
+npx playwright test tests/checkout.spec.ts --project=chromium --workers=1 --repeat-each=5
+
+Inspect the selected journey in Playwright user-interface mode:
+npx playwright test tests/checkout.spec.ts --project=chromium --ui
+
+Use the same repeat command for the baseline, changed behavior, and restored baseline. Change only the supplied scenario value between runs.
+
+Verified course plan date: 2026-11-04

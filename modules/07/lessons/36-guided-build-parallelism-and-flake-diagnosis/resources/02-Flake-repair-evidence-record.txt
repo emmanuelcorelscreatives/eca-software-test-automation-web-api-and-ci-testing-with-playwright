@@ -1,0 +1,16 @@
+Software Test Automation: Web, API and CI Testing with Playwright — Lesson 36: Guided Build: Parallelism and Flake Diagnosis
+Resource: Flake repair evidence record
+Purpose: Keep the observed failure, causal explanation, focused repair, and acceptance condition together.
+
+Acceptance condition: Each test creates its own booking with a 201 response, displays its expected status heading, and cleans up only its created record.
+Confirmed test alone — command, observed outcome, failure if any:
+Pending test alone — command, observed outcome, failure if any:
+Pair with two workers and zero retries — command, observed outcome, failing test and operation:
+Retry observation — first attempt, retry attempt, and what changed, if a retry occurred:
+Failed-attempt trace — relevant request, response, and last completed action:
+Cause classification — application, test, data, synchronization, or environment; supporting evidence:
+Focused code change — file names and exact shared value removed:
+Pair after repair with two workers and zero retries — observed outcome and intact assertions:
+Remaining uncertainty or next diagnostic step:
+
+Verified course plan date: 2026-11-04
